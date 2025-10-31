@@ -7,13 +7,6 @@ from datetime import datetime
 import re
 from functools import wraps
 
-
-
-"""
-╔═══════════════════════╗
-       ㅤㅤ
-╚═══════════════════════╝
-"""
 # User states for conversation flow
 user_states = {}
 
@@ -35,11 +28,9 @@ def require_login(func):
         
         if not session:
             await event.respond(
-                "╔═══════════════════════╗\n"
-                "     🔒 LOGIN REQUIRED     \n"
-                "╚═══════════════════════╝\n\n"
-                "⚠️ You need to login first!\n\n"
-                "Please use /start to login or create an account."
+                "「 🔒 𝖫𝖮𝖦𝖨𝖭 𝖱𝖤𝖰𝖴𝖨𝖱𝖤𝖣 」\n\n"
+                "⚠️ 𝖸𝗈𝗎 𝗇𝖾𝖾𝖽 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗂𝗋𝗌𝗍!\n\n"
+                "𝖯𝗅𝖾𝖺𝗌𝖾 𝗎𝗌𝖾 /start 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝗈𝗋 𝖼𝗋𝖾𝖺𝗍𝖾 𝖺𝗇 𝖺𝖼𝖼𝗈𝗎𝗇𝗍."
             )
             return
         
@@ -62,9 +53,9 @@ def generate_uid():
 def validate_passcode(passcode):
     """Validate passcode format"""
     if len(passcode) != 5:
-        return False, "❌ Passcode must be exactly 5 digits!"
+        return False, "❌ 𝖯𝖺𝗌𝗌𝖼𝗈𝖽𝖾 𝗆𝗎𝗌𝗍 𝖻𝖾 𝖾𝗑𝖺𝖼𝗍𝗅𝗒 𝟧 𝖽𝗂𝗀𝗂𝗍𝗌!"
     if not passcode.isdigit():
-        return False, "❌ Passcode must contain only numbers (no special characters)!"
+        return False, "❌ 𝖯𝖺𝗌𝗌𝖼𝗈𝖽𝖾 𝗆𝗎𝗌𝗍 𝖼𝗈𝗇𝗍𝖺𝗂𝗇 𝗈𝗇𝗅𝗒 𝗇𝗎𝗆𝖻𝖾𝗋𝗌!"
     return True, None
 
 def register_user_handlers(bot):
@@ -76,28 +67,13 @@ def register_user_handlers(bot):
         
         # Check if command is used in group
         if event.is_group:
-            button = Button.url("🎮 Start Bot in DM", f"t.me/{(await bot.get_me()).username}?start=group")
+            button = Button.url("🎮 𝖲𝗍𝖺𝗋𝗍 𝖡𝗈𝗍 𝗂𝗇 𝖣𝖬", f"t.me/{(await bot.get_me()).username}?start=group")
             await event.respond(
-                "╔═══════════════════════╗\n"
-                "     🎮 POKÉMON GAME BOT 🎮     \n"
-                "╚═══════════════════════╝\n\n"
-                "👋 **Hello Trainer!**\n\n"
-                "To use this bot, please start a conversation with me in private.\n"
-                "Click the button below to get started!",
+                "「 🎮 𝖯𝖮𝖪É𝖬𝖮𝖭 𝖦𝖠𝖬𝖤 𝖡𝖮𝖳 」\n\n"
+                "👋 𝖧𝖾𝗅𝗅𝗈 𝖳𝗋𝖺𝗂𝗇𝖾𝗋!\n\n"
+                "𝖳𝗈 𝗎𝗌𝖾 𝗍𝗁𝗂𝗌 𝖻𝗈𝗍, 𝗉𝗅𝖾𝖺𝗌𝖾 𝗌𝗍𝖺𝗋𝗍 𝖺 𝖼𝗈𝗇𝗏𝖾𝗋𝗌𝖺𝗍𝗂𝗈𝗇 𝗂𝗇 𝗉𝗋𝗂𝗏𝖺𝗍𝖾.\n"
+                "𝖢𝗅𝗂𝖼𝗄 𝗍𝗁𝖾 𝖻𝗎𝗍𝗍𝗈𝗇 𝖻𝖾𝗅𝗈𝗐 𝗍𝗈 𝗀𝖾𝗍 𝗌𝗍𝖺𝗋𝗍𝖾𝖽!",
                 buttons=[button]
-            )
-            return
-        
-        # Check authorization
-        authorised = auth.find_one({"user_id": user_id})
-        if not authorised and user_id != OWNER_ID:
-            await event.respond(
-                "╔═══════════════════════╗\n"
-                "     🚫 ACCESS DENIED 🚫     \n"
-                "╚═══════════════════════╝\n\n"
-                "⚠️ **Authorization Required**\n\n"
-                "You are not authorized to use this bot.\n"
-                "Please contact the bot owner for access."
             )
             return
         
@@ -110,33 +86,29 @@ def register_user_handlers(bot):
             trainer_name = user_data.get("trainer_name", first_name)
             
             welcome_back = (
-                "╔═══════════════════════╗\n"
-                "     🎮 POKÉMON GAME BOT 🎮     \n"
-                "╚═══════════════════════╝\n\n"
-                f"👋 **Welcome back, Trainer {trainer_name}!**\n\n"
-                "✅ Your trainer profile is active\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━\n"
-                "Ready to continue your adventure?\n"
-                "Use /help to see available commands\n"
-                "━━━━━━━━━━━━━━━━━━━━━━"
+                "「 ✨ 𝖶𝖤𝖫𝖢𝖮𝖬𝖤 𝖡𝖠𝖢𝖪 」\n\n"
+                f"👋 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 **{trainer_name}**!\n\n"
+                "✅ 𝖸𝗈𝗎𝗋 𝗉𝗋𝗈𝖿𝗂𝗅𝖾 𝗂𝗌 𝖺𝖼𝗍𝗂𝗏𝖾\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "𝖱𝖾𝖺𝖽𝗒 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾 𝗒𝗈𝗎𝗋 𝖺𝖽𝗏𝖾𝗇𝗍𝗎𝗋𝖾?\n"
+                "𝖴𝗌𝖾 /help 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗅𝗅 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌\n"
+                "━━━━━━━━━━━━━━━━━━━━"
             )
             await event.respond(welcome_back)
         else:
             # User is not logged in, show login/register options
             buttons = [
-                [Button.inline("🆕 Create New Account", b"create_account")],
-                [Button.inline("🔐 Login to Existing Account", b"login_account")]
+                [Button.inline("🆕 𝖢𝗋𝖾𝖺𝗍𝖾 𝖭𝖾𝗐 𝖠𝖼𝖼𝗈𝗎𝗇𝗍", b"create_account")],
+                [Button.inline("🔐 𝖫𝗈𝗀𝗂𝗇 𝗍𝗈 𝖤𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖠𝖼𝖼𝗈𝗎𝗇𝗍", b"login_account")]
             ]
             
             await event.respond(
-                "╔═══════════════════════╗\n"
-                "     🎮 POKÉMON GAME BOT 🎮     \n"
-                "╚═══════════════════════╝\n\n"
-                "👋 **Welcome, Trainer!**\n\n"
-                "To get started, please choose an option:\n\n"
-                "🆕 **Create New Account** - Start your Pokémon journey\n"
-                "🔐 **Login** - Access your existing account\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━",
+                "「 🎮 𝖯𝖮𝖪É𝖬𝖮𝖭 𝖦𝖠𝖬𝖤 𝖡𝖮𝖳 」\n\n"
+                "👋 𝖶𝖾𝗅𝖼𝗈𝗆𝖾, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋!\n\n"
+                "𝖳𝗈 𝗀𝖾𝗍 𝗌𝗍𝖺𝗋𝗍𝖾𝖽, 𝗉𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝗈𝗈𝗌𝖾 𝖺𝗇 𝗈𝗉𝗍𝗂𝗈𝗇:\n\n"
+                "🆕 **𝖢𝗋𝖾𝖺𝗍𝖾 𝖭𝖾𝗐 𝖠𝖼𝖼𝗈𝗎𝗇𝗍** - 𝖲𝗍𝖺𝗋𝗍 𝗒𝗈𝗎𝗋 𝗃𝗈𝗎𝗋𝗇𝖾𝗒\n"
+                "🔐 **𝖫𝗈𝗀𝗂𝗇** - 𝖠𝖼𝖼𝖾𝗌𝗌 𝖾𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖺𝖼𝖼𝗈𝗎𝗇𝗍\n\n"
+                "━━━━━━━━━━━━━━━━━━━━",
                 buttons=buttons
             )
     
@@ -148,21 +120,19 @@ def register_user_handlers(bot):
         existing_user = users.find_one({"created_by_telegram_id": user_id})
         if existing_user:
             buttons = [
-                [Button.inline("🔐 Login to My Account", b"login_my_account")],
-                [Button.inline("🔙 Back", b"back_to_start")]
+                [Button.inline("🔐 𝖫𝗈𝗀𝗂𝗇 𝗍𝗈 𝖬𝗒 𝖠𝖼𝖼𝗈𝗎𝗇𝗍", b"login_my_account")],
+                [Button.inline("🔙 𝖡𝖺𝖼𝗄", b"back_to_start")]
             ]
             
             await event.edit(
-                "╔═══════════════════════╗\n"
-                "     ⚠️ ACCOUNT EXISTS     \n"
-                "╚═══════════════════════╝\n\n"
-                "❌ **You already have an account!**\n\n"
-                f"Trainer Name: **{existing_user['trainer_name']}**\n"
-                f"Account UID: `{existing_user['uid']}`\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-                "📌 **Note:** Each Telegram account can only\n"
-                "create ONE game account.\n\n"
-                "You can login to your existing account below:",
+                "「 ⚠️ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖤𝖷𝖨𝖲𝖳𝖲 」\n\n"
+                "❌ 𝖸𝗈𝗎 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗁𝖺𝗏𝖾 𝖺𝗇 𝖺𝖼𝖼𝗈𝗎𝗇𝗍!\n\n"
+                f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋: **{existing_user['trainer_name']}**\n"
+                f"🆔 𝖴𝖨𝖣: `{existing_user['uid']}`\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "📌 𝖤𝖺𝖼𝗁 𝖳𝖾𝗅𝖾𝗀𝗋𝖺𝗆 𝖺𝖼𝖼𝗈𝗎𝗇𝗍 𝖼𝖺𝗇 𝗈𝗇𝗅𝗒\n"
+                "   𝖼𝗋𝖾𝖺𝗍𝖾 𝖮𝖭𝖤 𝗀𝖺𝗆𝖾 𝖺𝖼𝖼𝗈𝗎𝗇𝗍.\n\n"
+                "𝖸𝗈𝗎 𝖼𝖺𝗇 𝗅𝗈𝗀𝗂𝗇 𝗍𝗈 𝗒𝗈𝗎𝗋 𝖾𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖺𝖼𝖼𝗈𝗎𝗇𝗍 𝖻𝖾𝗅𝗈𝗐:",
                 buttons=buttons
             )
             return
@@ -170,16 +140,16 @@ def register_user_handlers(bot):
         user_states[user_id] = {"action": "awaiting_trainer_name"}
         
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     🆕 CREATE ACCOUNT     \n"
-            "╚═══════════════════════╝\n\n"
-            "✨ **Let's create your trainer profile!**\n\n"
-            "Please enter your desired **Trainer Name**:\n\n"
-            "📝 Tips:\n"
-            "• Choose a unique name\n"
-            "• Make it memorable\n"
-            "• Use letters, numbers, or spaces\n\n"
-            "Type your trainer name below:"
+            "「 🆕 𝖢𝖱𝖤𝖠𝖳𝖤 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 」\n\n"
+            "✨ 𝖫𝖾𝗍'𝗌 𝖼𝗋𝖾𝖺𝗍𝖾 𝗒𝗈𝗎𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋 𝗉𝗋𝗈𝖿𝗂𝗅𝖾!\n\n"
+            "𝖯𝗅𝖾𝖺𝗌𝖾 𝖾𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 𝖽𝖾𝗌𝗂𝗋𝖾𝖽 **𝖳𝗋𝖺𝗂𝗇𝖾𝗋 𝖭𝖺𝗆𝖾**:\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "📝 𝖳𝗂𝗉𝗌:\n"
+            "  • 𝖢𝗁𝗈𝗈𝗌𝖾 𝖺 𝗎𝗇𝗂𝗊𝗎𝖾 𝗇𝖺𝗆𝖾\n"
+            "  • 𝖬𝖺𝗄𝖾 𝗂𝗍 𝗆𝖾𝗆𝗈𝗋𝖺𝖻𝗅𝖾\n"
+            "  • 𝖴𝗌𝖾 𝗅𝖾𝗍𝗍𝖾𝗋𝗌, 𝗇𝗎𝗆𝖻𝖾𝗋𝗌, 𝗈𝗋 𝗌𝗉𝖺𝖼𝖾𝗌\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "𝖳𝗒𝗉𝖾 𝗒𝗈𝗎𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋 𝗇𝖺𝗆𝖾 𝖻𝖾𝗅𝗈𝗐:"
         )
     
     @bot.on(events.CallbackQuery(pattern=b"login_account"))
@@ -190,18 +160,16 @@ def register_user_handlers(bot):
         existing_session = sessions.find_one({"telegram_id": user_id})
         if existing_session:
             user_data = users.find_one({"uid": existing_session["uid"]})
-            buttons = [[Button.inline("🔙 Back to Menu", b"back_to_start")]]
+            buttons = [[Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗇𝗎", b"back_to_start")]]
             
             await event.edit(
-                "╔═══════════════════════╗\n"
-                "     ⚠️ ALREADY LOGGED IN     \n"
-                "╚═══════════════════════╝\n\n"
-                "✅ You are already logged in!\n\n"
-                f"Trainer: **{user_data['trainer_name']}**\n"
-                f"Account UID: `{existing_session['uid']}`\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-                "Use /logout to logout first if you want\n"
-                "to switch to a different account.",
+                "「 ⚠️ 𝖠𝖫𝖱𝖤𝖠𝖣𝖸 𝖫𝖮𝖦𝖦𝖤𝖣 𝖨𝖭 」\n\n"
+                "✅ 𝖸𝗈𝗎 𝖺𝗋𝖾 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗂𝗇!\n\n"
+                f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋: **{user_data['trainer_name']}**\n"
+                f"🆔 𝖴𝖨𝖣: `{existing_session['uid']}`\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "𝖴𝗌𝖾 /logout 𝗍𝗈 𝗅𝗈𝗀𝗈𝗎𝗍 𝖿𝗂𝗋𝗌𝗍 𝗂𝖿 𝗒𝗈𝗎 𝗐𝖺𝗇𝗍\n"
+                "𝗍𝗈 𝗌𝗐𝗂𝗍𝖼𝗁 𝗍𝗈 𝖺 𝖽𝗂𝖿𝖿𝖾𝗋𝖾𝗇𝗍 𝖺𝖼𝖼𝗈𝗎𝗇𝗍.",
                 buttons=buttons
             )
             return
@@ -209,13 +177,13 @@ def register_user_handlers(bot):
         user_states[user_id] = {"action": "awaiting_login_uid"}
         
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     🔐 LOGIN TO ACCOUNT     \n"
-            "╚═══════════════════════╝\n\n"
-            "Please enter your **Account UID**:\n\n"
-            "📌 Your UID is the unique identifier\n"
-            "   given when you created your account.\n\n"
-            "Type your UID below:"
+            "「 🔐 𝖫𝖮𝖦𝖨𝖭 𝖳𝖮 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 」\n\n"
+            "𝖯𝗅𝖾𝖺𝗌𝖾 𝖾𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 **𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝖴𝖨𝖣**:\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "📌 𝖸𝗈𝗎𝗋 𝖴𝖨𝖣 𝗂𝗌 𝗍𝗁𝖾 𝗎𝗇𝗂𝗊𝗎𝖾 𝗂𝖽𝖾𝗇𝗍𝗂𝖿𝗂𝖾𝗋\n"
+            "   𝗀𝗂𝗏𝖾𝗇 𝗐𝗁𝖾𝗇 𝗒𝗈𝗎 𝖼𝗋𝖾𝖺𝗍𝖾𝖽 𝗒𝗈𝗎𝗋 𝖺𝖼𝖼𝗈𝗎𝗇𝗍.\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "𝖳𝗒𝗉𝖾 𝗒𝗈𝗎𝗋 𝖴𝖨𝖣 𝖻𝖾𝗅𝗈𝗐:"
         )
     
     @bot.on(events.NewMessage(func=lambda e: not e.is_group and e.sender_id in user_states))
@@ -232,9 +200,9 @@ def register_user_handlers(bot):
             existing = users.find_one({"trainer_name": {"$regex": f"^{re.escape(trainer_name)}$", "$options": "i"}})
             if existing:
                 await event.respond(
-                    "❌ **Trainer name already exists!**\n\n"
-                    f"The name **'{trainer_name}'** is already taken.\n"
-                    "Please choose a different name:"
+                    "「 ❌ 𝖭𝖠𝖬𝖤 𝖳𝖠𝖪𝖤𝖭 」\n\n"
+                    f"𝖳𝗁𝖾 𝗇𝖺𝗆𝖾 **'{trainer_name}'** 𝗂𝗌 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗍𝖺𝗄𝖾𝗇.\n\n"
+                    "𝖯𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝗈𝗈𝗌𝖾 𝖺 𝖽𝗂𝖿𝖿𝖾𝗋𝖾𝗇𝗍 𝗇𝖺𝗆𝖾:"
                 )
                 return
             
@@ -245,15 +213,16 @@ def register_user_handlers(bot):
             }
             
             await event.respond(
-                "✅ **Great choice!**\n\n"
-                f"Trainer Name: **{trainer_name}**\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-                "🔐 **Create a 5-digit Passcode**\n\n"
-                "⚠️ Requirements:\n"
-                "• Must be exactly 5 digits\n"
-                "• Only numbers (0-9)\n"
-                "• No special characters\n\n"
-                "Enter your passcode:"
+                "「 ✅ 𝖦𝖱𝖤𝖠𝖳 𝖢𝖧𝖮𝖨𝖢𝖤 」\n\n"
+                f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 𝖭𝖺𝗆𝖾: **{trainer_name}**\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "🔐 **𝖢𝗋𝖾𝖺𝗍𝖾 𝖺 𝟧-𝖽𝗂𝗀𝗂𝗍 𝖯𝖺𝗌𝗌𝖼𝗈𝖽𝖾**\n\n"
+                "⚠️ 𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝗆𝖾𝗇𝗍𝗌:\n"
+                "  • 𝖬𝗎𝗌𝗍 𝖻𝖾 𝖾𝗑𝖺𝖼𝗍𝗅𝗒 𝟧 𝖽𝗂𝗀𝗂𝗍𝗌\n"
+                "  • 𝖮𝗇𝗅𝗒 𝗇𝗎𝗆𝖻𝖾𝗋𝗌 (𝟢-𝟫)\n"
+                "  • 𝖭𝗈 𝗌𝗉𝖾𝖼𝗂𝖺𝗅 𝖼𝗁𝖺𝗋𝖺𝖼𝗍𝖾𝗋𝗌\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "𝖤𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 𝗉𝖺𝗌𝗌𝖼𝗈𝖽𝖾:"
             )
         
         elif action == "awaiting_passcode":
@@ -263,7 +232,7 @@ def register_user_handlers(bot):
             if not is_valid:
                 await event.respond(
                     f"{error_msg}\n\n"
-                    "Please try again:"
+                    "𝖯𝗅𝖾𝖺𝗌𝖾 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇:"
                 )
                 return
             
@@ -272,16 +241,18 @@ def register_user_handlers(bot):
             user_states[user_id]["action"] = "confirming_passcode"
             
             buttons = [
-                [Button.inline("✅ Confirm", b"confirm_passcode")],
-                [Button.inline("❌ Cancel & Re-enter", b"cancel_passcode")]
+                [Button.inline("✅ 𝖢𝗈𝗇𝖿𝗂𝗋𝗆", b"confirm_passcode")],
+                [Button.inline("❌ 𝖢𝖺𝗇𝖼𝖾𝗅 & 𝖱𝖾-𝖾𝗇𝗍𝖾𝗋", b"cancel_passcode")]
             ]
             
             await event.respond(
-                "🔐 **Passcode Created!**\n\n"
-                f"Your passcode: **{passcode}**\n\n"
-                "⚠️ **Important:** Remember this passcode!\n"
-                "You'll need it to login from other accounts.\n\n"
-                "Please confirm to proceed:",
+                "「 🔐 𝖯𝖠𝖲𝖲𝖢𝖮𝖣𝖤 𝖢𝖱𝖤𝖠𝖳𝖤𝖣 」\n\n"
+                f"🔑 𝖸𝗈𝗎𝗋 𝗉𝖺𝗌𝗌𝖼𝗈𝖽𝖾: **{passcode}**\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "⚠️ **𝖨𝗆𝗉𝗈𝗋𝗍𝖺𝗇𝗍:** 𝖱𝖾𝗆𝖾𝗆𝖻𝖾𝗋 𝗍𝗁𝗂𝗌 𝗉𝖺𝗌𝗌𝖼𝗈𝖽𝖾!\n"
+                "𝖸𝗈𝗎'𝗅𝗅 𝗇𝖾𝖾𝖽 𝗂𝗍 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗋𝗈𝗆 𝗈𝗍𝗁𝖾𝗋 𝖺𝖼𝖼𝗈𝗎𝗇𝗍𝗌.\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "𝖯𝗅𝖾𝖺𝗌𝖾 𝖼𝗈𝗇𝖿𝗂𝗋𝗆 𝗍𝗈 𝗉𝗋𝗈𝖼𝖾𝖾𝖽:",
                 buttons=buttons
             )
         
@@ -293,9 +264,9 @@ def register_user_handlers(bot):
             user_data = users.find_one({"uid": uid})
             if not user_data:
                 await event.respond(
-                    "❌ **Account not found!**\n\n"
-                    "The UID you entered doesn't exist.\n\n"
-                    "Please check and try again, or create a new account."
+                    "「 ❌ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖭𝖮𝖳 𝖥𝖮𝖴𝖭𝖣 」\n\n"
+                    "𝖳𝗁𝖾 𝖴𝖨𝖣 𝗒𝗈𝗎 𝖾𝗇𝗍𝖾𝗋𝖾𝖽 𝖽𝗈𝖾𝗌𝗇'𝗍 𝖾𝗑𝗂𝗌𝗍.\n\n"
+                    "𝖯𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝖾𝖼𝗄 𝖺𝗇𝖽 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇, 𝗈𝗋 𝖼𝗋𝖾𝖺𝗍𝖾 𝖺 𝗇𝖾𝗐 𝖺𝖼𝖼𝗈𝗎𝗇𝗍."
                 )
                 del user_states[user_id]
                 return
@@ -307,9 +278,10 @@ def register_user_handlers(bot):
             }
             
             await event.respond(
-                "✅ **Account found!**\n\n"
-                f"Trainer: **{user_data['trainer_name']}**\n\n"
-                "🔐 Please enter your 5-digit passcode:"
+                "「 ✅ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖥𝖮𝖴𝖭𝖣 」\n\n"
+                f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋: **{user_data['trainer_name']}**\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "🔐 𝖯𝗅𝖾𝖺𝗌𝖾 𝖾𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 𝟧-𝖽𝗂𝗀𝗂𝗍 𝗉𝖺𝗌𝗌𝖼𝗈𝖽𝖾:"
             )
         
         elif action == "awaiting_login_passcode":
@@ -319,7 +291,7 @@ def register_user_handlers(bot):
             # Validate passcode format
             is_valid, error_msg = validate_passcode(passcode)
             if not is_valid:
-                await event.respond(f"{error_msg}\n\nPlease try again:")
+                await event.respond(f"{error_msg}\n\n𝖯𝗅𝖾𝖺𝗌𝖾 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇:")
                 return
             
             # Check passcode
@@ -328,8 +300,8 @@ def register_user_handlers(bot):
             
             if user_data["passcode_hash"] != hashed:
                 await event.respond(
-                    "❌ **Incorrect passcode!**\n\n"
-                    "Please try again:"
+                    "「 ❌ 𝖨𝖭𝖢𝖮𝖱𝖱𝖤𝖢𝖳 𝖯𝖠𝖲𝖲𝖢𝖮𝖣𝖤 」\n\n"
+                    "𝖯𝗅𝖾𝖺𝗌𝖾 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇:"
                 )
                 return
             
@@ -337,8 +309,8 @@ def register_user_handlers(bot):
             existing_session = sessions.find_one({"uid": uid})
             if existing_session and existing_session["telegram_id"] != user_id:
                 buttons = [
-                    [Button.inline("✅ Yes, Logout Other Device", b"force_login")],
-                    [Button.inline("❌ Cancel Login", b"cancel_login")]
+                    [Button.inline("✅ 𝖸𝖾𝗌, 𝖫𝗈𝗀𝗈𝗎𝗍 𝖮𝗍𝗁𝖾𝗋 𝖣𝖾𝗏𝗂𝖼𝖾", b"force_login")],
+                    [Button.inline("❌ 𝖢𝖺𝗇𝖼𝖾𝗅 𝖫𝗈𝗀𝗂𝗇", b"cancel_login")]
                 ]
                 
                 # Store the uid temporarily for force login
@@ -346,16 +318,14 @@ def register_user_handlers(bot):
                 user_states[user_id]["action"] = "force_login_confirm"
                 
                 await event.respond(
-                    "╔═══════════════════════╗\n"
-                    "     ⚠️ ACCOUNT IN USE     \n"
-                    "╚═══════════════════════╝\n\n"
-                    "⚠️ **This account is currently logged in**\n"
-                    "**from another Telegram account!**\n\n"
-                    f"Trainer: **{user_data['trainer_name']}**\n\n"
-                    "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-                    "If you proceed, the other device will be\n"
-                    "automatically logged out.\n\n"
-                    "Do you want to continue?",
+                    "「 ⚠️ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖨𝖭 𝖴𝖲𝖤 」\n\n"
+                    "⚠️ 𝖳𝗁𝗂𝗌 𝖺𝖼𝖼𝗈𝗎𝗇𝗍 𝗂𝗌 𝖼𝗎𝗋𝗋𝖾𝗇𝗍𝗅𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗂𝗇\n"
+                    "𝖿𝗋𝗈𝗆 𝖺𝗇𝗈𝗍𝗁𝖾𝗋 𝖳𝖾𝗅𝖾𝗀𝗋𝖺𝗆 𝖺𝖼𝖼𝗈𝗎𝗇𝗍!\n\n"
+                    f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋: **{user_data['trainer_name']}**\n\n"
+                    "━━━━━━━━━━━━━━━━━━━━\n\n"
+                    "𝖨𝖿 𝗒𝗈𝗎 𝗉𝗋𝗈𝖼𝖾𝖾𝖽, 𝗍𝗁𝖾 𝗈𝗍𝗁𝖾𝗋 𝖽𝖾𝗏𝗂𝖼𝖾 𝗐𝗂𝗅𝗅 𝖻𝖾\n"
+                    "𝖺𝗎𝗍𝗈𝗆𝖺𝗍𝗂𝖼𝖺𝗅𝗅𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗈𝗎𝗍.\n\n"
+                    "𝖣𝗈 𝗒𝗈𝗎 𝗐𝖺𝗇𝗍 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾?",
                     buttons=buttons
                 )
                 return
@@ -370,17 +340,15 @@ def register_user_handlers(bot):
             del user_states[user_id]
             
             await event.respond(
-                "╔═══════════════════════╗\n"
-                "     ✅ LOGIN SUCCESSFUL     \n"
-                "╚═══════════════════════╝\n\n"
-                f"🎉 **Welcome back, Trainer {user_data['trainer_name']}!**\n\n"
-                f"📋 Account UID: `{uid}`\n"
-                f"🆔 Logged in as: {event.sender.first_name}\n\n"
-                "━━━━━━━━━━━━━━━━━━━━━━\n"
-                "Your Pokémon data has been loaded!\n\n"
-                "Ready to continue your adventure?\n"
-                "Use /help to see available commands\n"
-                "━━━━━━━━━━━━━━━━━━━━━━"
+                "「 ✅ 𝖫𝖮𝖦𝖨𝖭 𝖲𝖴𝖢𝖢𝖤𝖲𝖲𝖥𝖴𝖫 」\n\n"
+                f"🎉 𝖶𝖾𝗅𝖼𝗈𝗆𝖾 𝖻𝖺𝖼𝗄, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 **{user_data['trainer_name']}**!\n\n"
+                f"🆔 𝖴𝖨𝖣: `{uid}`\n"
+                f"📱 𝖫𝗈𝗀𝗀𝖾𝖽 𝗂𝗇 𝖺𝗌: {event.sender.first_name}\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "✨ 𝖸𝗈𝗎𝗋 𝖯𝗈𝗄é𝗆𝗈𝗇 𝖽𝖺𝗍𝖺 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝗅𝗈𝖺𝖽𝖾𝖽!\n\n"
+                "𝖱𝖾𝖺𝖽𝗒 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾 𝗒𝗈𝗎𝗋 𝖺𝖽𝗏𝖾𝗇𝗍𝗎𝗋𝖾?\n"
+                "𝖴𝗌𝖾 /help 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗅𝗅 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌\n\n"
+                "━━━━━━━━━━━━━━━━━━━━"
             )
     
     @bot.on(events.CallbackQuery(pattern=b"confirm_passcode"))
@@ -392,7 +360,7 @@ def register_user_handlers(bot):
         passcode = state.get("passcode")
         
         if not trainer_name or not passcode:
-            await event.answer("❌ Session expired. Please start again.", alert=True)
+            await event.answer("❌ 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽. 𝖯𝗅𝖾𝖺𝗌𝖾 𝗌𝗍𝖺𝗋𝗍 𝖺𝗀𝖺𝗂𝗇.", alert=True)
             del user_states[user_id]
             return
         
@@ -405,7 +373,7 @@ def register_user_handlers(bot):
             "uid": uid,
             "trainer_name": trainer_name,
             "passcode_hash": passcode_hash,
-            "created_by_telegram_id": user_id,  # Track which telegram account created this
+            "created_by_telegram_id": user_id,
             "pokemon": [],
             "team": [],
             "created_at": datetime.now()
@@ -420,23 +388,23 @@ def register_user_handlers(bot):
         del user_states[user_id]
         
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     ✅ ACCOUNT CREATED     \n"
-            "╚═══════════════════════╝\n\n"
-            f"🎉 **Welcome, Trainer {trainer_name}!**\n\n"
-            f"📋 Your Account UID: `{uid}`\n"
-            "🔐 Passcode: Securely saved\n\n"
-            "⚠️ **IMPORTANT - Save your UID!**\n"
-            "You'll need this UID to login from other Telegram accounts.\n\n"
-            "━━━━━━━━━━━━━━━━━━━━━━\n"
-            "✨ Your trainer profile has been created!\n\n"
-            "📋 **Getting Started:**\n"
-            "• Use /help to see all commands\n"
-            "• Start catching Pokémon\n"
-            "• Build your dream team\n"
-            "• Battle other trainers\n"
-            "━━━━━━━━━━━━━━━━━━━━━━\n\n"
-            "🌟 Good luck on your journey!"
+            "「 ✅ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖢𝖱𝖤𝖠𝖳𝖤𝖣 」\n\n"
+            f"🎉 𝖶𝖾𝗅𝖼𝗈𝗆𝖾, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 **{trainer_name}**!\n\n"
+            f"🆔 𝖸𝗈𝗎𝗋 𝖴𝖨𝖣: `{uid}`\n"
+            "🔐 𝖯𝖺𝗌𝗌𝖼𝗈𝖽𝖾: 𝖲𝖾𝖼𝗎𝗋𝖾𝗅𝗒 𝗌𝖺𝗏𝖾𝖽\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "⚠️ **𝖨𝖬𝖯𝖮𝖱𝖳𝖠𝖭𝖳 - 𝖲𝖺𝗏𝖾 𝗒𝗈𝗎𝗋 𝖴𝖨𝖣!**\n"
+            "𝖸𝗈𝗎'𝗅𝗅 𝗇𝖾𝖾𝖽 𝗍𝗁𝗂𝗌 𝖴𝖨𝖣 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗋𝗈𝗆\n"
+            "𝗈𝗍𝗁𝖾𝗋 𝖳𝖾𝗅𝖾𝗀𝗋𝖺𝗆 𝖺𝖼𝖼𝗈𝗎𝗇𝗍𝗌.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "✨ 𝖸𝗈𝗎𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋 𝗉𝗋𝗈𝖿𝗂𝗅𝖾 𝗂𝗌 𝗋𝖾𝖺𝖽𝗒!\n\n"
+            "📋 **𝖦𝖾𝗍𝗍𝗂𝗇𝗀 𝖲𝗍𝖺𝗋𝗍𝖾𝖽:**\n"
+            "  • 𝖴𝗌𝖾 /help 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗅𝗅 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌\n"
+            "  • 𝖲𝗍𝖺𝗋𝗍 𝖼𝖺𝗍𝖼𝗁𝗂𝗇𝗀 𝖯𝗈𝗄é𝗆𝗈𝗇\n"
+            "  • 𝖡𝗎𝗂𝗅𝖽 𝗒𝗈𝗎𝗋 𝖽𝗋𝖾𝖺𝗆 𝗍𝖾𝖺𝗆\n"
+            "  • 𝖡𝖺𝗍𝗍𝗅𝖾 𝗈𝗍𝗁𝖾𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋𝗌\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🌟 𝖦𝗈𝗈𝖽 𝗅𝗎𝖼𝗄 𝗈𝗇 𝗒𝗈𝗎𝗋 𝗃𝗈𝗎𝗋𝗇𝖾𝗒!"
         )
     
     @bot.on(events.CallbackQuery(pattern=b"cancel_passcode"))
@@ -447,12 +415,13 @@ def register_user_handlers(bot):
             user_states[user_id]["action"] = "awaiting_passcode"
         
         await event.edit(
-            "🔐 **Create a 5-digit Passcode**\n\n"
-            "⚠️ Requirements:\n"
-            "• Must be exactly 5 digits\n"
-            "• Only numbers (0-9)\n"
-            "• No special characters\n\n"
-            "Enter your passcode:"
+            "「 🔐 𝖢𝖱𝖤𝖠𝖳𝖤 𝖯𝖠𝖲𝖲𝖢𝖮𝖣𝖤 」\n\n"
+            "⚠️ 𝖱𝖾𝗊𝗎𝗂𝗋𝖾𝗆𝖾𝗇𝗍𝗌:\n"
+            "  • 𝖬𝗎𝗌𝗍 𝖻𝖾 𝖾𝗑𝖺𝖼𝗍𝗅𝗒 𝟧 𝖽𝗂𝗀𝗂𝗍𝗌\n"
+            "  • 𝖮𝗇𝗅𝗒 𝗇𝗎𝗆𝖻𝖾𝗋𝗌 (𝟢-𝟫)\n"
+            "  • 𝖭𝗈 𝗌𝗉𝖾𝖼𝗂𝖺𝗅 𝖼𝗁𝖺𝗋𝖺𝖼𝗍𝖾𝗋𝗌\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "𝖤𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 𝗉𝖺𝗌𝗌𝖼𝗈𝖽𝖾:"
         )
     
     @bot.on(events.CallbackQuery(pattern=b"force_login"))
@@ -462,7 +431,7 @@ def register_user_handlers(bot):
         uid = state.get("confirmed_uid")
         
         if not uid:
-            await event.answer("❌ Session expired. Please try again.", alert=True)
+            await event.answer("❌ 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽. 𝖯𝗅𝖾𝖺𝗌𝖾 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇.", alert=True)
             del user_states[user_id]
             return
         
@@ -479,18 +448,16 @@ def register_user_handlers(bot):
         del user_states[user_id]
         
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     ✅ LOGIN SUCCESSFUL     \n"
-            "╚═══════════════════════╝\n\n"
-            f"🎉 **Welcome back, Trainer {user_data['trainer_name']}!**\n\n"
-            f"📋 Account UID: `{uid}`\n"
-            f"🆔 Logged in as: {event.sender.first_name}\n\n"
-            "⚠️ The other device has been logged out.\n\n"
-            "━━━━━━━━━━━━━━━━━━━━━━\n"
-            "Your Pokémon data has been loaded!\n\n"
-            "Ready to continue your adventure?\n"
-            "Use /help to see available commands\n"
-            "━━━━━━━━━━━━━━━━━━━━━━"
+            "「 ✅ 𝖫𝖮𝖦𝖨𝖭 𝖲𝖴𝖢𝖢𝖤𝖲𝖲𝖥𝖴𝖫 」\n\n"
+            f"🎉 𝖶𝖾𝗅𝖼𝗈𝗆𝖾 𝖻𝖺𝖼𝗄, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 **{user_data['trainer_name']}**!\n\n"
+            f"🆔 𝖴𝖨𝖣: `{uid}`\n"
+            f"📱 𝖫𝗈𝗀𝗀𝖾𝖽 𝗂𝗇 𝖺𝗌: {event.sender.first_name}\n\n"
+            "⚠️ 𝖳𝗁𝖾 𝗈𝗍𝗁𝖾𝗋 𝖽𝖾𝗏𝗂𝖼𝖾 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝗅𝗈𝗀𝗀𝖾𝖽 𝗈𝗎𝗍.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "✨ 𝖸𝗈𝗎𝗋 𝖯𝗈𝗄é𝗆𝗈𝗇 𝖽𝖺𝗍𝖺 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝗅𝗈𝖺𝖽𝖾𝖽!\n\n"
+            "𝖱𝖾𝖺𝖽𝗒 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾 𝗒𝗈𝗎𝗋 𝖺𝖽𝗏𝖾𝗇𝗍𝗎𝗋𝖾?\n"
+            "𝖴𝗌𝖾 /help 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗅𝗅 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌\n\n"
+            "━━━━━━━━━━━━━━━━━━━━"
         )
     
     @bot.on(events.CallbackQuery(pattern=b"cancel_login"))
@@ -501,11 +468,9 @@ def register_user_handlers(bot):
             del user_states[user_id]
         
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     ❌ LOGIN CANCELLED     \n"
-            "╚═══════════════════════╝\n\n"
-            "Login has been cancelled.\n\n"
-            "Use /start to try again."
+            "「 ❌ 𝖫𝖮𝖦𝖨𝖭 𝖢𝖠𝖭𝖢𝖤𝖫𝖫𝖤𝖣 」\n\n"
+            "𝖫𝗈𝗀𝗂𝗇 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝖼𝖺𝗇𝖼𝖾𝗅𝗅𝖾𝖽.\n\n"
+            "𝖴𝗌𝖾 /start 𝗍𝗈 𝗍𝗋𝗒 𝖺𝗀𝖺𝗂𝗇."
         )
     
     @bot.on(events.CallbackQuery(pattern=b"login_my_account"))
@@ -515,7 +480,7 @@ def register_user_handlers(bot):
         # Get the user's account
         user_data = users.find_one({"created_by_telegram_id": user_id})
         if not user_data:
-            await event.answer("❌ Account not found.", alert=True)
+            await event.answer("❌ 𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝗇𝗈𝗍 𝖿𝗈𝗎𝗇𝖽.", alert=True)
             return
         
         uid = user_data["uid"]
@@ -524,86 +489,85 @@ def register_user_handlers(bot):
         existing_session = sessions.find_one({"telegram_id": user_id})
         if existing_session and existing_session["uid"] == uid:
             await event.edit(
-                "╔═══════════════════════╗\n"
-                "     ✅ ALREADY LOGGED IN     \n"
-                "╚═══════════════════════╝\n\n"
-                f"You are already logged into this account!\n\n"
-                f"Trainer: **{user_data['trainer_name']}**\n"
-                f"Account UID: `{uid}`\n\n"
-                "Use /help to see available commands."
+                "「 ✅ 𝖠𝖫𝖱𝖤𝖠𝖣𝖸 𝖫𝖮𝖦𝖦𝖤𝖣 𝖨𝖭 」\n\n"
+                f"𝖸𝗈𝗎 𝖺𝗋𝖾 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗂𝗇𝗍𝗈 𝗍𝗁𝗂𝗌 𝖺𝖼𝖼𝗈𝗎𝗇𝗍!\n\n"
+                f"📛 𝖳𝗋𝖺𝗂𝗇𝖾𝗋: **{user_data['trainer_name']}**\n"
+                f"🆔 𝖴𝖨𝖣: `{uid}`\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "𝖴𝗌𝖾 /𝗁𝖾𝗅𝗉 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗏𝖺𝗂𝗅𝖺𝖻𝗅𝖾 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌."
             )
             return
-        
+
         # Check if account is logged in elsewhere
         other_session = sessions.find_one({"uid": uid})
         if other_session:
             # Force logout other device and login here
             sessions.delete_one({"uid": uid})
-        
+
         # Create session
         sessions.insert_one({
             "telegram_id": user_id,
             "uid": uid
         })
-        
+
         await event.edit(
             "╔═══════════════════════╗\n"
-            "     ✅ LOGIN SUCCESSFUL     \n"
+            "     ✅ 𝖫𝖮𝖦𝖨𝖭 𝖲𝖴𝖢𝖢𝖤𝖲𝖲𝖥𝖴𝖫     \n"
             "╚═══════════════════════╝\n\n"
-            f"🎉 **Welcome back, Trainer {user_data['trainer_name']}!**\n\n"
-            f"📋 Account UID: `{uid}`\n\n"
+            f"🎉 𝖶𝖾𝗅𝖼𝗈𝗆𝖾 𝖻𝖺𝖼𝗄, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋 {user_data['trainer_name']}!\n\n"
+            f"📋 𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝖴𝖨𝖣: {uid}\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━\n"
-            "Your Pokémon data has been loaded!\n\n"
-            "Ready to continue your adventure?\n"
-            "Use /help to see available commands\n"
+            "𝖸𝗈𝗎𝗋 𝖯𝗈𝗄𝖾𝗆𝗈𝗇 𝖽𝖺𝗍𝖺 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝗅𝗈𝖺𝖽𝖾𝖽!\n\n"
+            "𝖱𝖾𝖺𝖽𝗒 𝗍𝗈 𝖼𝗈𝗇𝗍𝗂𝗇𝗎𝖾 𝗒𝗈𝗎𝗋 𝖺𝖽𝗏𝖾𝗇𝗍𝗎𝗋𝖾?\n"
+            "𝖴𝗌𝖾 /𝗁𝖾𝗅𝗉 𝗍𝗈 𝗌𝖾𝖾 𝖺𝗏𝖺𝗂𝗅𝖺𝖻𝗅𝖾 𝖼𝗈𝗆𝗆𝖺𝗇𝖽𝗌\n"
             "━━━━━━━━━━━━━━━━━━━━━━"
         )
-    
+
     @bot.on(events.CallbackQuery(pattern=b"back_to_start"))
     async def back_to_start_handler(event):
         user_id = event.sender_id
-        
+
         # Clean up any pending states
         if user_id in user_states:
             del user_states[user_id]
-        
+
         buttons = [
             [Button.inline("🆕 Create New Account", b"create_account")],
             [Button.inline("🔐 Login to Existing Account", b"login_account")]
         ]
-        
+
         await event.edit(
-            "╔═══════════════════════╗\n"
-            "     🎮 POKÉMON GAME BOT 🎮     \n"
-            "╚═══════════════════════╝\n\n"
-            "👋 **Welcome, Trainer!**\n\n"
-            "To get started, please choose an option:\n\n"
-            "🆕 **Create New Account** - Start your Pokémon journey\n"
-            "🔐 **Login** - Access your existing account\n\n"
+            "╔══════════════════════╗\n"
+            "     🎮 𝖯𝖮𝖪𝖤𝖬𝖮𝖭 𝖦𝖠𝖬𝖤 𝖡𝖮𝖳 🎮     \n"
+            "╚══════════════════════╝\n\n"
+            "👋 𝖶𝖾𝗅𝖼𝗈𝗆𝖾, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋!\n\n"
+            "𝖳𝗈 𝗀𝖾𝗍 𝗌𝗍𝖺𝗋𝗍𝖾𝖽, 𝗉𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝗈𝗈𝗌𝖾 𝖺𝗇 𝗈𝗉𝗍𝗂𝗈𝗇:\n\n"
+            "🆕 𝖢𝗋𝖾𝖺𝗍𝖾 𝖭𝖾𝗐 𝖠𝖼𝖼𝗈𝗎𝗇𝗍 - 𝖲𝗍𝖺𝗋𝗍 𝗒𝗈𝗎𝗋 𝖯𝗈𝗄𝖾𝗆𝗈𝗇 𝗃𝗈𝗎𝗋𝗇𝖾𝗒\n"
+            "🔐 𝖫𝗈𝗀𝗂𝗇 - 𝖠𝖼𝖼𝖾𝗌𝗌 𝗒𝗈𝗎𝗋 𝖾𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖺𝖼𝖼𝗈𝗎𝗇𝗍\n\n"
             "━━━━━━━━━━━━━━━━━━━━━━",
             buttons=buttons
         )
-    
+
     @bot.on(events.NewMessage(pattern="/logout"))
     async def logout_handler(event):
         user_id = event.sender_id
-        
+
         if event.is_group:
             return
-        
+
         # Remove session
         result = sessions.delete_one({"telegram_id": user_id})
-        
+
         if result.deleted_count > 0:
             await event.respond(
-                "╔═══════════════════════╗\n"
-                "     👋 LOGGED OUT     \n"
-                "╚═══════════════════════╝\n\n"
-                "✅ You have been successfully logged out.\n\n"
-                "Use /start to login again or create a new account."
+                "╔═════════════════════╗\n"
+                "     👋 𝖫𝖮𝖦𝖦𝖤𝖣 𝖮𝖴𝖳     \n"
+                "╚═════════════════════╝\n\n"
+                "✅ 𝖸𝗈𝗎 𝗁𝖺𝗏𝖾 𝖻𝖾𝖾𝗇 𝗌𝗎𝖼𝖼𝖾𝗌𝗌𝖿𝗎𝗅𝗅𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗈𝗎𝗍.\n\n"
+                "𝖴𝗌𝖾 /𝗌𝗍𝖺𝗋𝗍 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖺𝗀𝖺𝗂𝗇 𝗈𝗋 𝖼𝗋𝖾𝖺𝗍𝖾 𝖺 𝗇𝖾𝗐 𝖺𝖼𝖼𝗈𝗎𝗇𝗍."
             )
         else:
             await event.respond(
-                "❌ You are not currently logged in.\n\n"
-                "Use /start to begin."
+                "❌ 𝖸𝗈𝗎 𝖺𝗋𝖾 𝗇𝗈𝗍 𝖼𝗎𝗋𝗋𝖾𝗇𝗍𝗅𝗒 𝗅𝗈𝗀𝗀𝖾𝖽 𝗂𝗇.\n\n"
+                "𝖴𝗌𝖾 /𝗌𝗍𝖺𝗋𝗍 𝗍𝗈 𝖻𝖾𝗀𝗂𝗇."
             )
