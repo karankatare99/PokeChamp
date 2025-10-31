@@ -144,7 +144,7 @@ def register_user_handlers(bot):
         msg_id = messageid_gen(media2)
         msg = await bot.get_messages(space_id, ids=msg_id)
         file_path=await msg.download_media(file="media2.png")
-        await event.edit(event.chat.id, file = file_path)
+        await event.edit(file = file_path)
         
     
     @bot.on(events.CallbackQuery(pattern=b"login_account"))
