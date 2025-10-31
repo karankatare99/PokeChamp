@@ -6,10 +6,14 @@ import uuid
 from datetime import datetime
 import re
 from functools import wraps
+from assets.mediaassets import media1, media2, media3
 
 # User states for conversation flow
 user_states = {}
-
+# Id of the group where media assets are stored
+space_id = -1003239018222 
+def messageid_gen(url):
+    return url.split("/")[5]
 def require_login(func):
     """
     Decorator to check if user is logged in before executing command.
@@ -27,11 +31,10 @@ def require_login(func):
         session = sessions.find_one({"telegram_id": user_id})
         
         if not session:
-            await event.respond(
-                "「 🔒 𝖫𝖮𝖦𝖨𝖭 𝖱𝖤𝖰𝖴𝖨𝖱𝖤𝖣 」\n\n"
-                "⚠️ 𝖸𝗈𝗎 𝗇𝖾𝖾𝖽 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗂𝗋𝗌𝗍!\n\n"
-                "𝖯𝗅𝖾𝖺𝗌𝖾 𝗎𝗌𝖾 /start 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝗈𝗋 𝖼𝗋𝖾𝖺𝗍𝖾 𝖺𝗇 𝖺𝖼𝖼𝗈𝗎𝗇𝗍."
-            )
+            msg_id = messageid_gen(media1)
+            msg = await app.get_messages(space_id, ids=msg_id)
+            file_path=await msg.download_media(file="media1.png")
+            await app.send_file(event.chat.id, file = file_path)
             return
         
         # Attach user data to event for easy access
@@ -138,19 +141,11 @@ def register_user_handlers(bot):
             return
         
         user_states[user_id] = {"action": "awaiting_trainer_name"}
+        msg_id = messageid_gen(media2)
+        msg = await app.get_messages(space_id, ids=msg_id)
+        file_path=await msg.download_media(file="media2.png")
+        await event.edit(event.chat.id, file = file_path)
         
-        await event.edit(
-            "「 🆕 𝖢𝖱𝖤𝖠𝖳𝖤 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 」\n\n"
-            "✨ 𝖫𝖾𝗍'𝗌 𝖼𝗋𝖾𝖺𝗍𝖾 𝗒𝗈𝗎𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋 𝗉𝗋𝗈𝖿𝗂𝗅𝖾!\n\n"
-            "𝖯𝗅𝖾𝖺𝗌𝖾 𝖾𝗇𝗍𝖾𝗋 𝗒𝗈𝗎𝗋 𝖽𝖾𝗌𝗂𝗋𝖾𝖽 **𝖳𝗋𝖺𝗂𝗇𝖾𝗋 𝖭𝖺𝗆𝖾**:\n\n"
-            "━━━━━━━━━━━━━━━━━━━━\n"
-            "📝 𝖳𝗂𝗉𝗌:\n"
-            "  • 𝖢𝗁𝗈𝗈𝗌𝖾 𝖺 𝗎𝗇𝗂𝗊𝗎𝖾 𝗇𝖺𝗆𝖾\n"
-            "  • 𝖬𝖺𝗄𝖾 𝗂𝗍 𝗆𝖾𝗆𝗈𝗋𝖺𝖻𝗅𝖾\n"
-            "  • 𝖴𝗌𝖾 𝗅𝖾𝗍𝗍𝖾𝗋𝗌, 𝗇𝗎𝗆𝖻𝖾𝗋𝗌, 𝗈𝗋 𝗌𝗉𝖺𝖼𝖾𝗌\n"
-            "━━━━━━━━━━━━━━━━━━━━\n\n"
-            "𝖳𝗒𝗉𝖾 𝗒𝗈𝗎𝗋 𝗍𝗋𝖺𝗂𝗇𝖾𝗋 𝗇𝖺𝗆𝖾 𝖻𝖾𝗅𝗈𝗐:"
-        )
     
     @bot.on(events.CallbackQuery(pattern=b"login_account"))
     async def login_account_handler(event):
@@ -199,11 +194,11 @@ def register_user_handlers(bot):
             # Check if trainer name already exists
             existing = users.find_one({"trainer_name": {"$regex": f"^{re.escape(trainer_name)}$", "$options": "i"}})
             if existing:
-                await event.respond(
-                    "「 ❌ 𝖭𝖠𝖬𝖤 𝖳𝖠𝖪𝖤𝖭 」\n\n"
-                    f"𝖳𝗁𝖾 𝗇𝖺𝗆𝖾 **'{trainer_name}'** 𝗂𝗌 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗍𝖺𝗄𝖾𝗇.\n\n"
-                    "𝖯𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝗈𝗈𝗌𝖾 𝖺 𝖽𝗂𝖿𝖿𝖾𝗋𝖾𝗇𝗍 𝗇𝖺𝗆𝖾:"
-                )
+                msg_id = messageid_gen(media3)
+                msg = await app.get_messages(space_id, ids=msg_id)
+                file_path=await msg.download_media(file="media3.png")
+                await event.respond(event.chat.id, file = file_path)
+                
                 return
             
             # Store trainer name and ask for passcode
