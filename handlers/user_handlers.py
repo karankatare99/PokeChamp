@@ -32,7 +32,7 @@ def require_login(func):
         
         if not session:
             msg_id = messageid_gen(media1)
-            msg = await app.get_messages(space_id, ids=msg_id)
+            msg = await bot.get_messages(space_id, ids=msg_id)
             file_path=await msg.download_media(file="media1.png")
             await app.send_file(event.chat.id, file = file_path)
             return
@@ -142,7 +142,7 @@ def register_user_handlers(bot):
         
         user_states[user_id] = {"action": "awaiting_trainer_name"}
         msg_id = messageid_gen(media2)
-        msg = await app.get_messages(space_id, ids=msg_id)
+        msg = await bot.get_messages(space_id, ids=msg_id)
         file_path=await msg.download_media(file="media2.png")
         await event.edit(event.chat.id, file = file_path)
         
@@ -195,7 +195,7 @@ def register_user_handlers(bot):
             existing = users.find_one({"trainer_name": {"$regex": f"^{re.escape(trainer_name)}$", "$options": "i"}})
             if existing:
                 msg_id = messageid_gen(media3)
-                msg = await app.get_messages(space_id, ids=msg_id)
+                msg = await bot.get_messages(space_id, ids=msg_id)
                 file_path=await msg.download_media(file="media3.png")
                 await event.respond(event.chat.id, file = file_path)
                 
