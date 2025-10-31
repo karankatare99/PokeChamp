@@ -13,7 +13,7 @@ user_states = {}
 # Id of the group where media assets are stored
 space_id = -1003239018222 
 def messageid_gen(url):
-    return url.split("/")[5]
+    return int(url.split("/")[5])
 def require_login(func):
     """
     Decorator to check if user is logged in before executing command.
