@@ -108,7 +108,7 @@ def register_user_handlers(bot):
             msg_id = messageid_gen(media1)
             msg = await bot.get_messages(space_id, ids=msg_id)
             file_path=await msg.download_media(file="media1.png")
-            await event.respond(event.chat.id, file = file_path, buttons=buttons)
+            await event.respond(file = file_path, buttons=buttons)
     
     @bot.on(events.CallbackQuery(pattern=b"create_account"))
     async def create_account_handler(event):
