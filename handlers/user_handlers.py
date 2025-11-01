@@ -105,15 +105,10 @@ def register_user_handlers(bot):
                 [Button.inline("🔐 𝖫𝗈𝗀𝗂𝗇 𝗍𝗈 𝖤𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖠𝖼𝖼𝗈𝗎𝗇𝗍", b"login_account")]
             ]
             
-            await event.respond(
-                "「 🎮 𝖯𝖮𝖪É𝖬𝖮𝖭 𝖦𝖠𝖬𝖤 𝖡𝖮𝖳 」\n\n"
-                "👋 𝖶𝖾𝗅𝖼𝗈𝗆𝖾, 𝖳𝗋𝖺𝗂𝗇𝖾𝗋!\n\n"
-                "𝖳𝗈 𝗀𝖾𝗍 𝗌𝗍𝖺𝗋𝗍𝖾𝖽, 𝗉𝗅𝖾𝖺𝗌𝖾 𝖼𝗁𝗈𝗈𝗌𝖾 𝖺𝗇 𝗈𝗉𝗍𝗂𝗈𝗇:\n\n"
-                "🆕 **𝖢𝗋𝖾𝖺𝗍𝖾 𝖭𝖾𝗐 𝖠𝖼𝖼𝗈𝗎𝗇𝗍** - 𝖲𝗍𝖺𝗋𝗍 𝗒𝗈𝗎𝗋 𝗃𝗈𝗎𝗋𝗇𝖾𝗒\n"
-                "🔐 **𝖫𝗈𝗀𝗂𝗇** - 𝖠𝖼𝖼𝖾𝗌𝗌 𝖾𝗑𝗂𝗌𝗍𝗂𝗇𝗀 𝖺𝖼𝖼𝗈𝗎𝗇𝗍\n\n"
-                "━━━━━━━━━━━━━━━━━━━━",
-                buttons=buttons
-            )
+            msg_id = messageid_gen(media1)
+            msg = await bot.get_messages(space_id, ids=msg_id)
+            file_path=await msg.download_media(file="media1.png")
+            await event.respond(event.chat.id, file = file_path, button=buttons)
     
     @bot.on(events.CallbackQuery(pattern=b"create_account"))
     async def create_account_handler(event):
