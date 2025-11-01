@@ -192,7 +192,7 @@ def register_user_handlers(bot):
                 msg_id = messageid_gen(media3)
                 msg = await bot.get_messages(space_id, ids=msg_id)
                 file_path=await msg.download_media(file="media3.png")
-                await event.respond(event.chat.id, file = file_path)
+                await event.respond(file = file_path)
                 
                 return
             
