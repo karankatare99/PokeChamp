@@ -7,6 +7,7 @@ from telethon import TelegramClient, events
 from config import API_ID, API_HASH, BOT_TOKEN
 
 from handlers.user_handlers import register_user_handlers
+from handlers.game_menu_installer import register_game_handlers
 
 # Initialize bot
 bot = TelegramClient("bot", API_ID, API_HASH).start(bot_token=BOT_TOKEN)
@@ -97,6 +98,7 @@ def main():
 
     # Register all handlers
     register_user_handlers(bot)
+    register_game_handlers(bot)
 
     print("✅ All handlers registered successfully!")
     print("🤖 Bot is running...")
