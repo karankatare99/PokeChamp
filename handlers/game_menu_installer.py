@@ -349,7 +349,7 @@ def register_game_handlers(bot):
         file_path = await msg.download_media(file=f"media_{media_id}.png")
         next_id = media_id + 1
         buttons = [[Button.inline("Next", f"story:{next_id}".encode())]]
-        await event.respond(file=file_path, buttons=buttons)
+        await event.edit(file=file_path, buttons=buttons)
     
     @bot.on(events.CallbackQuery(pattern=b"story:"))
     async def story_handler(event):
