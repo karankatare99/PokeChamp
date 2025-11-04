@@ -277,8 +277,8 @@ def register_game_handlers(bot):
         if game_version in saved_steps:
             step = saved_steps[game_version]
             story_state[user_id] = step
-            msg_id = messageid_gen(step)
-            msg = await bot.get_messages(space_id, ids=msg_id)
+            #msg_id = messageid_gen(step)
+            msg = await bot.get_messages(space_id, ids=step)
             file_path = await msg.download_media(file=f"media_{step}.png")
             if step < 46:
                 next_step = step + 1
