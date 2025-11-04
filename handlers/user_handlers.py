@@ -515,125 +515,125 @@ def register_user_handlers(bot):
                 "𝖴𝗌𝖾 /𝗌𝗍𝖺𝗋𝗍 𝗍𝗈 𝖻𝖾𝗀𝗂𝗇."
             )
 @bot.on(events.CallbackQuery(pattern=b"game:launch"))
-    async def game_launch_handler(event):
-        user_id = event.sender_id
-        session = sessions.find_one({"telegram_id": user_id})
-        if not session:
-            await event.answer("🔒 Session expired. Please /start again.", alert=True)
-            return
+async def game_launch_handler(event):
+    user_id = event.sender_id
+    session = sessions.find_one({"telegram_id": user_id})
+    if not session:
+        await event.answer("🔒 Session expired. Please /start again.", alert=True)
+        return
 
-        user = users.find_one({"uid": session["uid"]})
-        saved_step = user.get("saved_step")
+    user = users.find_one({"uid": session["uid"]})
+    saved_step = user.get("saved_step")
         
-        if saved_step:
-            # Resume saved game
-            next_step = saved_step + 1  # assume saved_step was last shown
-            story_state[user_id] = next_step
-            # Send the next post without prompting character again
-            msg_id = messageid_gen(media_list[next_step])  # e.g. media_list holds identifiers for posts 35-46
-            msg = await bot.get_messages(story_channel_id, ids=msg_id)
-            file_path = await msg.download_media(file=f"story_{next_step}.png")
-            # If not last step, include "Next" button
-            buttons = [[Button.inline("Next", b"game:next")]] if next_step < 46 else []
-            await event.edit(  # Edit the launch message into first story post
-                f"「 🗺️ Story Continues 」\n\n",
-                buttons=buttons
-            )
-            await event.respond(file=file_path, buttons=buttons)
-        else:
-            # No saved game: prompt character selection
-            buttons = [
-                [Button.inline("Chase", b"game:choose:Chase"), 
-                 Button.inline("Elaine", b"game:choose:Elaine")]
-            ]
-            await event.edit(
-                "「 🎭 Character Selection 」\n\n"
-                "Choose your character to begin the adventure:\n",
-                buttons=buttons
-            )
+    if saved_step:
+        # Resume saved game
+        next_step = saved_step + 1  # assume saved_step was last shown
+        story_state[user_id] = next_step
+        # Send the next post without prompting character again
+        msg_id = messageid_gen(media_list[next_step])  # e.g. media_list holds identifiers for posts 35-46
+        msg = await bot.get_messages(story_channel_id, ids=msg_id)
+        file_path = await msg.download_media(file=f"story_{next_step}.png")
+        # If not last step, include "Next" button
+        buttons = [[Button.inline("Next", b"game:next")]] if next_step < 46 else []
+        await event.edit(  # Edit the launch message into first story post
+            f"「 🗺️ Story Continues 」\n\n",
+            buttons=buttons
+        )
+        await event.respond(file=file_path, buttons=buttons)
+    else:
+        # No saved game: prompt character selection
+        buttons = [
+            [Button.inline("Chase", b"game:choose:Chase"), 
+                Button.inline("Elaine", b"game:choose:Elaine")]
+        ]
+        await event.edit(
+            "「 🎭 Character Selection 」\n\n"
+            "Choose your character to begin the adventure:\n",
+            buttons=buttons
+        )
 
-    @bot.on(events.CallbackQuery(pattern=b"game:choose:Chase"))
-    async def choose_chase_handler(event):
-        user_id = event.sender_id
-        session = sessions.find_one({"telegram_id": user_id})
-        if not session: 
-            await event.answer("🔒 Session expired.", alert=True)
-            return
-        # Store character in DB and start story at step 35
+@bot.on(events.CallbackQuery(pattern=b"game:choose:Chase"))
+async def choose_chase_handler(event):
+    user_id = event.sender_id
+    session = sessions.find_one({"telegram_id": user_id})
+    if not session: 
+        await event.answer("🔒 Session expired.", alert=True)
+        return
+    # Store character in DB and start story at step 35
+    users.update_one(
+        {"uid": session["uid"]},
+        {"$set": {"character": "Chase"}}
+    )
+    step = 35
+    story_state[user_id] = step
+    # Fetch and send first story post
+    msg_id = messageid_gen(media_list[step])
+    msg = await bot.get_messages(story_channel_id, ids=msg_id)
+    file_path = await msg.download_media(file="story_35.png")
+    buttons = [[Button.inline("Next", b"game:next")]]
+    await event.edit("「 📖 Prologue 」\n\n")  # Replace menu message
+    await event.respond(file=file_path, buttons=buttons)
+
+@bot.on(events.CallbackQuery(pattern=b"game:choose:Elaine"))
+async def choose_elaine_handler(event):
+    # Same as above, but character = Elaine
+    user_id = event.sender_id
+    session = sessions.find_one({"telegram_id": user_id})
+    if not session: 
+        await event.answer("🔒 Session expired.", alert=True)
+        return
+    users.update_one(
+        {"uid": session["uid"]},
+        {"$set": {"character": "Elaine"}}
+    )
+    step = 35
+    story_state[user_id] = step
+    msg_id = messageid_gen(media_list[step])
+    msg = await bot.get_messages(story_channel_id, ids=msg_id)
+    file_path = await msg.download_media(file="story_35.png")
+    buttons = [[Button.inline("Next", b"game:next")]]
+    await event.edit("「 📖 Prologue 」\n\n")
+    await event.respond(file=file_path, buttons=buttons)
+
+@bot.on(events.CallbackQuery(pattern=b"game:next"))
+async def next_story_handler(event):
+    user_id = event.sender_id
+    session = sessions.find_one({"telegram_id": user_id})
+    if not session:
+        await event.answer("🔒 Session expired.", alert=True)
+        return
+
+    step = story_state.get(user_id, 35)
+    step += 1
+    # If beyond last post, do nothing
+    if step > 46:
+        await event.answer("🚫 End of story reached.", alert=True)
+        return
+    story_state[user_id] = step
+
+    # Fetch and send the next story post
+    msg_id = messageid_gen(media_list[step])
+    msg = await bot.get_messages(story_channel_id, ids=msg_id)
+    file_path = await msg.download_media(file=f"story_{step}.png")
+    # Add "Next" button if not last post
+    buttons = [[Button.inline("Next", b"game:next")]] if step < 46 else []
+    await event.respond(file=file_path, buttons=buttons)
+
+@bot.on(events.NewMessage(pattern="/save"))
+async def save_handler(event):
+    user_id = event.sender_id
+    session = sessions.find_one({"telegram_id": user_id})
+    if not session:
+        await event.respond("🔒 You must /start first.")
+        return
+    user = users.find_one({"uid": session["uid"]})
+    # Save the current story step to DB
+    current = story_state.get(user_id)
+    if current:
         users.update_one(
             {"uid": session["uid"]},
-            {"$set": {"character": "Chase"}}
+            {"$set": {"saved_step": current}}
         )
-        step = 35
-        story_state[user_id] = step
-        # Fetch and send first story post
-        msg_id = messageid_gen(media_list[step])
-        msg = await bot.get_messages(story_channel_id, ids=msg_id)
-        file_path = await msg.download_media(file="story_35.png")
-        buttons = [[Button.inline("Next", b"game:next")]]
-        await event.edit("「 📖 Prologue 」\n\n")  # Replace menu message
-        await event.respond(file=file_path, buttons=buttons)
-
-    @bot.on(events.CallbackQuery(pattern=b"game:choose:Elaine"))
-    async def choose_elaine_handler(event):
-        # Same as above, but character = Elaine
-        user_id = event.sender_id
-        session = sessions.find_one({"telegram_id": user_id})
-        if not session: 
-            await event.answer("🔒 Session expired.", alert=True)
-            return
-        users.update_one(
-            {"uid": session["uid"]},
-            {"$set": {"character": "Elaine"}}
-        )
-        step = 35
-        story_state[user_id] = step
-        msg_id = messageid_gen(media_list[step])
-        msg = await bot.get_messages(story_channel_id, ids=msg_id)
-        file_path = await msg.download_media(file="story_35.png")
-        buttons = [[Button.inline("Next", b"game:next")]]
-        await event.edit("「 📖 Prologue 」\n\n")
-        await event.respond(file=file_path, buttons=buttons)
-
-    @bot.on(events.CallbackQuery(pattern=b"game:next"))
-    async def next_story_handler(event):
-        user_id = event.sender_id
-        session = sessions.find_one({"telegram_id": user_id})
-        if not session:
-            await event.answer("🔒 Session expired.", alert=True)
-            return
-
-        step = story_state.get(user_id, 35)
-        step += 1
-        # If beyond last post, do nothing
-        if step > 46:
-            await event.answer("🚫 End of story reached.", alert=True)
-            return
-        story_state[user_id] = step
-
-        # Fetch and send the next story post
-        msg_id = messageid_gen(media_list[step])
-        msg = await bot.get_messages(story_channel_id, ids=msg_id)
-        file_path = await msg.download_media(file=f"story_{step}.png")
-        # Add "Next" button if not last post
-        buttons = [[Button.inline("Next", b"game:next")]] if step < 46 else []
-        await event.respond(file=file_path, buttons=buttons)
-
-    @bot.on(events.NewMessage(pattern="/save"))
-    async def save_handler(event):
-        user_id = event.sender_id
-        session = sessions.find_one({"telegram_id": user_id})
-        if not session:
-            await event.respond("🔒 You must /start first.")
-            return
-        user = users.find_one({"uid": session["uid"]})
-        # Save the current story step to DB
-        current = story_state.get(user_id)
-        if current:
-            users.update_one(
-                {"uid": session["uid"]},
-                {"$set": {"saved_step": current}}
-            )
-            await event.respond(f"💾 Game progress saved at step {current}.")
-        else:
-            await event.respond("ℹ️ No game in progress to save.")
+        await event.respond(f"💾 Game progress saved at step {current}.")
+    else:
+        await event.respond("ℹ️ No game in progress to save.")
