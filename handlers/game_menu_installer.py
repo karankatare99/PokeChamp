@@ -247,7 +247,7 @@ def register_game_handlers(bot):
         
         await event.edit(
             "「 🎮 𝖦𝖠𝖬𝖤 𝖲𝖤𝖫𝖤𝖢𝖳𝖨𝖮𝖭 」\n\n"
-            f"📦 **𝖨𝗇𝗌𝗍𝖺𝗅𝖑𝖾𝗌𝗍𝖻𝗒 💿 AI"},
+            f"📦 **𝖨𝗇𝗌𝗍𝖺𝗅𝖑𝖾𝗌𝗍𝖻𝗒 💿 AI",
             buttons=buttons
         )
     
