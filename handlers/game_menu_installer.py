@@ -381,7 +381,7 @@ def register_game_handlers(bot):
             buttons = [[Button.inline("Next", f"story:{next_id}".encode())]]
         else:
             buttons = []
-        await event.respond(file=file_path, buttons=buttons)
+        await event.edit(file=file_path, buttons=buttons)
     
     @bot.on(events.NewMessage(pattern="/save"))
     async def save_handler(event):
