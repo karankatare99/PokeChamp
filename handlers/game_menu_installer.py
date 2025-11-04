@@ -368,8 +368,8 @@ def register_game_handlers(bot):
             return
         
         # Send the story image for this step
-        msg_id = messageid_gen(media_id)
-        msg = await bot.get_messages(space_id, ids=msg_id)
+        #msg_id = messageid_gen(media_id)
+        msg = await bot.get_messages(space_id, ids=media_id)
         file_path = await msg.download_media(file=f"media_{media_id}.png")
         
         # Update story state
