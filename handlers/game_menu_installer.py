@@ -379,6 +379,10 @@ def register_game_handlers(bot):
         if media_id < 46:
             next_id = media_id + 1
             buttons = [[Button.inline("Next", f"story:{next_id}".encode())]]
+        elif media_id == 46:
+            next_id = media_id + 1
+            buttons = [[Button.inline("Go Downstairs", f"story:{next_id}".encode())]]
+            
         else:
             buttons = []
         await event.edit(file=file_path, buttons=buttons)
