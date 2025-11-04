@@ -5,6 +5,8 @@ from utils.functions import messageid_gen
 # User states for conversation flow
 installer_states = {}
 story_state = {}
+# Id of the group where media assets are stored
+space_id = -1003239018222 
 
 def register_game_handlers(bot):
     
