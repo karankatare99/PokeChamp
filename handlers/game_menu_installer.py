@@ -1,6 +1,6 @@
 from telethon import events, Button
 from database import users, sessions
-from handlers.user_handlers import messageid_gen
+from utils.funtion import messageid_gen
 
 # User states for conversation flow
 installer_states = {}
