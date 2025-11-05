@@ -3,7 +3,7 @@ from utils.functions import messageid_gen
 from database import users,sessions # your MongoDB users collection
 
 
-def register_game_handlers(bot):
+def register_gameload_handlers(bot):
     @bot.on(events.NewMessage(pattern=r"^/game$"))
     async def game_handler(event):
         user_id = event.sender_id
