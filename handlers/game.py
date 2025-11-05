@@ -25,7 +25,7 @@ def register_gameload_handlers(bot):
 
         gamestate = user.get("online_gamestate", {})
         version = gamestate.get("Pokemon_lets_go")
-        optional_data = user.get("optional_data", False)
+        optional_data = user["optional_data"]
 
         if not version:
             await event.respond("Couldn’t determine your saved game version (Pikachu/Eevee).")
