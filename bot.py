@@ -102,7 +102,7 @@ def main():
     register_user_handlers(bot)
     register_game_handlers(bot)
     register_gameload_handlers(bot)
-    register_save_handler(bot)
+    register_save_handlers(bot)
     print("✅ All handlers registered successfully!")
     print("🤖 Bot is running...")
 
