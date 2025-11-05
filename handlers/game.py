@@ -12,7 +12,7 @@ def register_gameload_handlers(bot):
         if event.is_group:
             return
 
-        user = users.find_one({"uid": user_id})
+        user = users.find_one({"uid": session["uid"]})
         if not user:
             await event.respond(
                 "「 ⚠️ 𝖭𝖮 𝖲𝖠𝖵𝖤𝖣 𝖦𝖠𝖬𝖤 」\n\n"
