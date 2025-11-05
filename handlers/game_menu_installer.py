@@ -352,8 +352,18 @@ def register_game_handlers(bot):
             return
         
         # Delete all game data
-        users.delete_one(
-            {"uid": session["uid"]}
+        users.update_one(
+            {"uid": session["uid"]},
+            {
+                "$unset": {
+                    "installed_game": "",
+                    "game_version": ""
+                },
+                "$set": {
+                    "pokemon": [],
+                    "team": []
+                }
+            }
         )
         
         await event.edit(
@@ -361,7 +371,7 @@ def register_game_handlers(bot):
             "🗑️ 𝖠𝗅𝗅 𝗌𝖺𝗏𝖾 𝖽𝖺𝗍𝖺 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝖽𝖾𝗅𝖾𝗍𝖾𝖽.\n\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
             "𝖸𝗈𝗎 𝖼𝖺𝗇 𝗌𝗍𝖺𝗋𝗍 𝖿𝗋𝖾𝗌𝗁 𝖻𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝗂𝗇𝗀 𝖺 𝗇𝖾𝗐 𝗀𝖺𝗆𝖾!",
-            buttons=[[Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗓𝗏", b"menu:back")]]
+            buttons=[[Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗇𝗎", b"menu:back")]]
         )
     
     @bot.on(events.CallbackQuery(pattern=b"settings:toggle_data"))
