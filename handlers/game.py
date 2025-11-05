@@ -1,38 +1,47 @@
 from telethon import events
 from utils.function import messageid_gen
-from config import users  # assuming your MongoDB users collection is imported here
+from config import users  # your MongoDB users collection
 
 
-@bot.on(events.NewMessage(pattern=r'^/game$'))
-async def game_handler(event):
-    user_id = event.sender_id
-    user = users.find_one({"uid": user_id})
+def register_game_handlers(bot):
+    @bot.on(events.NewMessage(pattern=r"^/game$"))
+    async def game_handler(event):
+        user_id = event.sender_id
 
-    if not user:
-        await event.reply("No game data found. Please install a game first.")
-        return
+        # Prevent command in groups
+        if event.is_group:
+            return
 
-    gamestate = user.get("online_gamestate", {})
-    version = gamestate.get("Pokemon_lets_go")
-    optional_data = user.get("optional_data", False)
+        user = users.find_one({"uid": user_id})
+        if not user:
+            await event.respond(
+                "「 ⚠️ 𝖭𝖮 𝖲𝖠𝖵𝖤𝖣 𝖦𝖠𝖬𝖤 」\n\n"
+                "You don’t have any saved game yet!\n"
+                "Please install or start a game first."
+            )
+            return
 
-    if not version:
-        await event.reply("Couldn't determine your game version.")
-        return
+        gamestate = user.get("online_gamestate", {})
+        version = gamestate.get("Pokemon_lets_go")
+        optional_data = user.get("optional_data", False)
 
-    # --- Choose correct media URL ---
-    if version.lower() == "pikachu":
-        media_url = "https://t.me/c/3239018222/28" if optional_data else "https://t.me/c/3239018222/48"
-    elif version.lower() == "eevee":
-        media_url = "https://t.me/c/3239018222/27" if optional_data else "https://t.me/c/3239018222/49"
-    else:
-        await event.reply("Unknown game version.")
-        return
+        if not version:
+            await event.respond("Couldn’t determine your saved game version (Pikachu/Eevee).")
+            return
 
-    try:
-        # messageid_gen will convert Telegram post URL -> message ID or file ID
-        media_ref = messageid_gen(media_url)
-        await bot.send_file(event.chat_id, media_ref)
-    except Exception as e:
-        print(f"[ERROR] Failed to send launch scene: {e}")
-        await event.reply("Failed to load launch scene. Please try again later.")
+        # --- Select correct launch scene URL ---
+        if version.lower() == "pikachu":
+            media_url = "https://t.me/c/3239018222/28" if optional_data else "https://t.me/c/3239018222/48"
+        elif version.lower() == "eevee":
+            media_url = "https://t.me/c/3239018222/27" if optional_data else "https://t.me/c/3239018222/49"
+        else:
+            await event.respond("Unknown game version detected.")
+            return
+
+        # --- Send launch scene ---
+        try:
+            media_ref = messageid_gen(media_url)
+            await bot.send_file(event.chat_id, media_ref)
+        except Exception as e:
+            print(f"[ERROR] Launch scene failed: {e}")
+            await event.respond("⚠️ Failed to load launch scene. Please try again later.")
