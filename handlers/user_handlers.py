@@ -317,8 +317,7 @@ def register_user_handlers(bot):
             "trainer_name": trainer_name,
             "passcode_hash": passcode_hash,
             "created_by_telegram_id": user_id,
-            "pokemon": [],
-            "team": [],
+            "online_gamestate": None,
             "created_at": datetime.now()
         })
         
