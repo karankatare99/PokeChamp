@@ -40,8 +40,10 @@ def register_gameload_handlers(bot):
 
         # --- Send launch scene ---
         try:
-            media_ref = messageid_gen(media_url)
-            await bot.send_file(event.chat_id, media_ref)
+            msg_id = messageid_gen(media_url)
+            msg = await bot.get_messages(space_id, ids=msg_id)
+            file_path=await msg.download_media(file="medialaunch.png")
+            await event.respond(file = file_path, buttons=buttons)
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
             await event.respond("⚠️ Failed to load launch scene. Please try again later.")
