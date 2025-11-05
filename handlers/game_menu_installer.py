@@ -273,4 +273,156 @@ def register_game_handlers(bot):
             "✨ 𝖦𝖺𝗆𝖾 𝗌𝗍𝖺𝗋𝗍𝖾𝖽 𝗌𝗎𝖼𝖼𝖾𝗌𝗌𝖿𝗂𝗅𝗅𝗒!\n"
             "𝖤𝗇𝗃𝗈𝗒 𝗒𝗈𝗎𝗋 𝖺𝖽𝗏𝖾𝗇𝗍𝗎𝗋𝖾!",
             buttons=[[Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗓𝗏", b"menu:back")]]
-        )        
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"menu:account_settings"))
+    async def account_settings_handler(event):
+        user_id = event.sender_id
+        
+        session = sessions.find_one({"telegram_id": user_id})
+        if not session:
+            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            return
+        
+        user = users.find_one({"uid": session["uid"]})
+        optional_data = user.get("optional_data", True)
+        data_status = "𝖮𝖭 ✅" if optional_data else "𝖮𝖥𝖥 ❌"
+        
+        buttons = [
+            [Button.inline("🚪 𝖫𝗈𝗀 𝖮𝗎𝗍", b"settings:logout")],
+            [Button.inline("🗑️ 𝖣𝖾𝗅𝖾𝗍𝖾 𝖲𝖺𝗏𝖾 𝖣𝖺𝗍𝖺", b"settings:delete_save")],
+            [Button.inline(f"📸 𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗅 𝖣𝖺𝗍𝖺: {data_status}", b"settings:toggle_data")],
+            [Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗓𝗋", b"menu:back")]
+        ]
+        
+        await event.edit(
+            "「 ⚙️ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖲𝖤𝖳𝖳𝖨𝖭𝖦𝖲 」\n\n"
+            "𝖬𝖺𝗇𝖺𝗀𝖾 𝗒𝗈𝗎𝗋 𝖺𝖼𝖼𝗈𝗎𝗇𝗍 𝗌𝖾𝗍𝗍𝗂𝗇𝗀𝗌:\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🚪 **𝖫𝗈𝗀 𝖮𝗎𝗍** - 𝖤𝗇𝖽 𝖼𝗎𝗋𝖗𝖾𝗇𝗍 𝗌𝖾𝗌𝗌𝗂𝗈𝗇\n"
+            "🗑️ **𝖣𝖾𝗅𝖾𝗍𝖾 𝖲𝖺𝗏𝖾 𝖣𝖺𝗍𝖺** - 𝖱𝖾𝗆𝗈𝗏𝖾 𝖺𝗅𝗅 𝗀𝖺𝗆𝖾 𝖽𝖺𝗍𝖺\n"
+            f"📸 **𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗅 𝖣𝖺𝗍𝖺** - 𝖨𝗆𝖺𝗀𝖾 𝗋𝖾𝗌𝗉𝗈𝗇𝗌𝖾𝗌: **{data_status}**\n\n"
+            "━━━━━━━━━━━━━━━━━━━━",
+            buttons=buttons
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"settings:logout"))
+    async def settings_logout_handler(event):
+        user_id = event.sender_id
+        
+        # Remove session
+        sessions.delete_one({"telegram_id": user_id})
+        
+        await event.edit(
+            "「 👋 𝖫𝖮𝖦𝖦𝖤𝖣 𝖮𝗎𝗍 」\n\n"
+            "✅ 𝖸𝗈𝗎 𝗁𝖺𝗏𝖾 𝖻𝖾𝖾𝗇 𝗌𝗎𝖼𝖼𝖾𝗌𝗌𝖿𝗂𝗅𝗅𝗒 𝗅𝗈𝗀𝖾𝖽 𝗈𝗎𝗍.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "𝖴𝗌𝖾 /start 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖺𝗀𝖺𝗂𝗇."
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"settings:delete_save"))
+    async def settings_delete_save_handler(event):
+        user_id = event.sender_id
+        
+        buttons = [
+            [Button.inline("⚠️ 𝖸𝖾𝗌, 𝖣𝖾𝗅𝖾𝗍𝖾 𝖠𝗅𝗅 𝖣𝖺𝗍𝖺", b"settings:confirm_delete")],
+            [Button.inline("❌ 𝖢𝖺𝗇𝖼𝖾𝗅", b"menu:account_settings")]
+        ]
+        
+        await event.edit(
+            "「 ⚠️ 𝖢𝖮𝖭𝖥𝖨𝖱𝖬 𝖣𝖤𝖫𝖤𝖳𝖨𝖮𝖭 」\n\n"
+            "🗑️ 𝖠𝗋𝖾 𝗒𝗈𝗎 𝗌𝗎𝗋𝖾 𝗒𝗈𝗎 𝗐𝖺𝗇𝗍 𝗍𝗈 𝖽𝖾𝗅𝖾𝗍𝖾 𝖺𝗅𝗅 𝗌𝖺𝗏𝖾 𝖽𝖺𝗍𝖺?\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "⚠️ **𝖳𝗁𝗂𝗌 𝗐𝗂𝗅𝗅 𝖽𝖾𝗅𝖾𝗍𝖾:**\n"
+            "  • 𝖠𝗅𝗅 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽 𝗀𝖺𝗆𝖾𝗌\n"
+            "  • 𝖠𝗅𝗅 𝖯𝗈𝗄é𝗆𝗈𝗇 𝖽𝖺𝗍𝖺\n"
+            "  • 𝖠𝗅𝗅 𝗍𝖾𝖺𝗆 𝖽𝖺𝗍𝖺\n\n"
+            "❗ **𝖳𝗁𝗂𝗌 𝖺𝖼𝗍𝗂𝗈𝗇 𝖼𝖺𝗇𝗇𝗈𝗍 𝖻𝖾 𝗎𝗇𝖽𝗈𝗇𝖾!**\n\n"
+            "━━━━━━━━━━━━━━━━━━━━",
+            buttons=buttons
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"settings:confirm_delete"))
+    async def settings_confirm_delete_handler(event):
+        user_id = event.sender_id
+        
+        session = sessions.find_one({"telegram_id": user_id})
+        if not session:
+            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            return
+        
+        # Delete all game data
+        users.delete_one(
+            {"uid": session["uid"]}
+        )
+        
+        await event.edit(
+            "「 ✅ 𝖣𝖠𝖳𝖠 𝖣𝖤𝖫𝖤𝖳𝖤𝖣 」\n\n"
+            "🗑️ 𝖠𝗅𝗅 𝗌𝖺𝗏𝖾 𝖽𝖺𝗍𝖺 𝗁𝖺𝗌 𝖻𝖾𝖾𝗇 𝖽𝖾𝗅𝖾𝗍𝖾𝖽.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "𝖸𝗈𝗎 𝖼𝖺𝗇 𝗌𝗍𝖺𝗋𝗍 𝖿𝗋𝖾𝗌𝗁 𝖻𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝗂𝗇𝗀 𝖺 𝗇𝖾𝗐 𝗀𝖺𝗆𝖾!",
+            buttons=[[Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗓𝗏", b"menu:back")]]
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"settings:toggle_data"))
+    async def settings_toggle_data_handler(event):
+        user_id = event.sender_id
+        
+        session = sessions.find_one({"telegram_id": user_id})
+        if not session:
+            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            return
+        
+        user = users.find_one({"uid": session["uid"]})
+        current_state = user.get("optional_data", True)
+        new_state = not current_state
+        
+        # Toggle the state
+        users.update_one(
+            {"uid": session["uid"]},
+            {"$set": {"optional_data": new_state}}
+        )
+        
+        status = "𝖮𝖭 ✅" if new_state else "𝖮𝖥𝖥 ❌"
+        description = "𝖨𝗆𝖺𝗀𝖾 𝗋𝖾𝗌𝗉𝗈𝗇𝗌𝖾𝗌 𝖾𝗇𝖺𝖻𝗅𝖾𝖽" if new_state else "𝖳𝖾𝗑𝗍-𝗈𝗇𝗅𝗒 𝗋𝖾𝗌𝗉𝗈𝗇𝗌𝖾𝗌 𝖾𝗇𝖺𝖻𝗅𝖾𝖽"
+        
+        await event.answer(f"📸 𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗅 𝖣𝖺𝗍𝖺: {status}", alert=True)
+        
+        # Refresh the account settings menu
+        user = users.find_one({"uid": session["uid"]})
+        optional_data = user.get("optional_data", True)
+        data_status = "𝖮𝖭 ✅" if optional_data else "𝖮𝖥𝖥 ❌"
+        
+        buttons = [
+            [Button.inline("🚪 𝖫𝗈𝗀 𝖮𝗎𝗍", b"settings:logout")],
+            [Button.inline("🗑️ 𝖣𝖾𝗅𝖾𝗍𝖾 𝖲𝖺𝗏𝖾 𝖣𝖺𝗍𝖺", b"settings:delete_save")],
+            [Button.inline(f"📸 𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗅 𝖣𝖺𝗍𝖺: {data_status}", b"settings:toggle_data")],
+            [Button.inline("🔙 𝖡𝖺𝖼𝗄 𝗍𝗈 𝖬𝖾𝗓𝗋", b"menu:back")]
+        ]
+        
+        await event.edit(
+            "「 ⚙️ 𝖠𝖢𝖢𝖮𝖴𝖭𝖳 𝖲𝖤𝖳𝖳𝖨𝖭𝖦𝖲 」\n\n"
+            "𝖬𝖺𝗇𝖺𝗀𝖾 𝗒𝗈𝗎𝗋 𝖺𝖼𝖼𝗈𝗎𝗇𝗍 𝗌𝖾𝗍𝗍𝗂𝗇𝗀𝗌:\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🚪 **𝖫𝗈𝗀 𝖮𝗎𝗍** - 𝖤𝗇𝖽 𝖼𝗎𝗋𝗋𝖾𝗇𝗍 𝗌𝖾𝗌𝗌𝗂𝗈𝗇\n"
+            "🗑️ **𝖣𝖾𝗅𝖾𝗍𝖾 𝖲𝖺𝗏𝖾 𝖣𝖺𝗍𝖺** - 𝖱𝖾𝗆𝗈𝗏𝖾 𝖺𝗅𝗅 𝗀𝖺𝗆𝖾 𝖽𝖺𝗍𝖺\n"
+            f"📸 **𝖮𝗉𝗍𝗂𝗈𝗀𝗂𝗁𝗑𝗄 𝖣𝖺𝗍𝖺** - 𝖨𝗆𝖺𝗀𝖾 𝗋𝖾𝗌𝗉𝗈𝗇𝗌𝖾𝗌: **{data_status}**\n\n"
+            "━━━━━━━━━━━━━━━━━━━━",
+            buttons=buttons
+        )
+    
+    @bot.on(events.CallbackQuery(pattern=b"menu:back"))
+    async def menu_back_handler(event):
+        buttons = [
+            [Button.inline("🎮 𝖦𝖺𝗆𝖾 𝖲𝖾𝗅𝖾𝖼𝗍𝗂𝗈𝗇", b"menu:game_selection")],
+            [Button.inline("⚙️ 𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝖲𝖾𝗍𝗍𝗂𝗇𝗀𝗌", b"menu:account_settings")]
+        ]
+        
+        await event.edit(
+            "「 📋 𝖬𝖠𝖨𝖭 𝖬𝖤𝖭𝖴 」\n\n"
+            "𝖯𝗅𝖾𝖺𝗌𝖾 𝗌𝖾𝗅𝖾𝖼𝗍 𝖺𝗇 𝗈𝗉𝗍𝗂𝗈𝗇:\n\n"
+            "🎮 **𝖦𝖺𝗆𝖾 𝖲𝖾𝗅𝖾𝖼𝗍𝗂𝗈𝗇** - 𝖵𝗂𝖾𝗐 & 𝗅𝖺𝗎𝗇𝖼𝗁 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽 𝗀𝖺𝗆𝖾𝗌\n"
+            "⚙️ **𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝖲𝖾𝗍𝗍𝗂𝗇𝗀𝗌** - 𝖬𝖺𝗇𝖺𝗀𝖾 𝗒𝗈𝗎𝗋 𝖺𝖼𝖼𝗈𝗎𝗇𝗍\n\n"
+            "━━━━━━━━━━━━━━━━━━━━",
+            buttons=buttons
+        )
