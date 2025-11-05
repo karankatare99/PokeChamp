@@ -1,7 +1,8 @@
 from telethon import events
 from utils.functions import messageid_gen
 from database import users,sessions # your MongoDB users collection
-
+# Id of the group where media assets are stored
+space_id = -1003239018222 
 
 def register_gameload_handlers(bot):
     @bot.on(events.NewMessage(pattern=r"^/game$"))
