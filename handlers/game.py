@@ -34,6 +34,7 @@ def register_gameload_handlers(bot):
         # --- Select correct launch scene URL ---
         if version.lower() == "pikachu":
             media_url = "https://t.me/c/3239018222/28" if optional_data else "https://t.me/c/3239018222/48"
+            print(media_url)
         elif version.lower() == "eevee":
             media_url = "https://t.me/c/3239018222/27" if optional_data else "https://t.me/c/3239018222/49"
         else:
