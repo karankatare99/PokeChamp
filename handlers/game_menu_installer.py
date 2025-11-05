@@ -8,7 +8,7 @@ story_state = {}
 # Id of the group where media assets are stored
 space_id = -1003239018222 
 
-def register_game_handlers(bot):
+def register_game_menu_handlers(bot):
     
     @bot.on(events.NewMessage(pattern="/menu"))
     async def menu_handler(event):
