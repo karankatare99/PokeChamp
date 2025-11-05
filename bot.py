@@ -7,8 +7,8 @@ from telethon import TelegramClient, events
 from config import API_ID, API_HASH, BOT_TOKEN
 
 from handlers.user_handlers import register_user_handlers
-from handlers.game_menu_installer import register_game_menu_handlers
-from handlers.game import register_game_handlers
+from handlers.game_menu_installer import register_game_handlers
+from handlers.game import register_gameload_handlers
 
 # Initialize bot
 bot = TelegramClient("bot", API_ID, API_HASH).start(bot_token=BOT_TOKEN)
