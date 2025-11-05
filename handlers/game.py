@@ -11,7 +11,7 @@ def register_gameload_handlers(bot):
         # Prevent command in groups
         if event.is_group:
             return
-
+        session = sessions.find_one({"telegram_id": user_id})
         user = users.find_one({"uid": session["uid"]})
         if not user:
             await event.respond(
