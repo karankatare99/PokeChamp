@@ -46,8 +46,7 @@ def register_gameload_handlers(bot):
             msg = await bot.get_messages(space_id, ids=msg_id)
             file_path=await msg.download_media(file="medialaunch.png")
             await event.respond(file = file_path)
-            await asyncio.sleep(5)
-            await event.edit("Launching")
+            
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
             await event.respond("⚠️ Failed to load launch scene. Please try again later.")
