@@ -264,6 +264,7 @@ def register_game_handlers(bot):
             return
         
         user = users.find_one({"uid": session["uid"]})
+        users.update_one({"uid": session["uid"]},{"$set":{"online_gamestate":{"Pokemon_lets_go":"Pikachu"}}})
         game_version = user.get("game_version", "𝖴𝗇𝗄𝗇𝗈𝗐𝗇")
         
         await event.edit(
