@@ -117,14 +117,23 @@ def get_pokemon_moves(species, level):
 
 def generate_wild_pokemon(species=None, level=5):
     """Generate a wild Pokémon with random IVs and stats"""
+    if not pokemon_data:
+        return None
     if species is None:
-        # Random Pokémon from available data
-        species = random.choice(list(POKEMON_DATA.keys()))
-    
-    species_lower = species.lower()
-    pokemon_data = POKEMON_DATA.get(species_lower)
+        # Random Pokémon from available data (numeric keys supported)
+        key = random.choice(list(POKEMON_DATA.keys()))
+        pokemon_data = POKEMON_DATA[key]
+        species = pokemon_data["name"]
+    else:
+        # Find Pokémon data by name (case-insensitive, works with numeric keys)
+        pokemon_data = None
+        for _, data in POKEMON_DATA.items():
+            if data["name"].lower() == species.lower():
+                pokemon_data = data
+                break
     
     if not pokemon_data:
+        print(f"[ERROR] Pokémon '{species}' not found in base.json.")
         return None
     
     # Generate random IVs (0-31)
