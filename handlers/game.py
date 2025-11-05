@@ -1,5 +1,5 @@
 from telethon import events
-from utils.function import messageid_gen
+from utils.functions import messageid_gen
 from config import users  # your MongoDB users collection
 
 
