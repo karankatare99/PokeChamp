@@ -1,6 +1,6 @@
 from telethon import events
 from utils.functions import messageid_gen
-from config import users  # your MongoDB users collection
+from database import users,sessions # your MongoDB users collection
 
 
 def register_game_handlers(bot):
