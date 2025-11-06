@@ -1,4 +1,4 @@
-from telethon import events, Button
+from telethon import TelegramClient, events, Button
 from database import users, sessions
 from utils.functions import messageid_gen
 
@@ -6,138 +6,125 @@ from utils.functions import messageid_gen
 installer_states = {}
 story_state = {}
 # Id of the group where media assets are stored
-space_id = -1003239018222 
+space_id = -1003239018222
 
-def register_game_handlers(bot):
-    
+def register_game_handlers(bot: TelegramClient):
     @bot.on(events.NewMessage(pattern="/menu"))
     async def menu_handler(event):
         user_id = event.sender_id
-        
         if event.is_group:
             return
-        
-        # Check if user is logged in
+
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
             await event.respond(
-                "「 🔒 𝖫𝖮𝖦𝖨𝖭 𝖱𝖤𝖰𝖴𝖨𝖱𝖤𝖣 」\n\n"
-                "⚠️ 𝖸𝗈𝗎 𝗇𝖾𝖾𝖽 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗂𝗋𝗌𝗍!\n\n"
-                "𝖯𝗅𝖾𝖺𝗌𝖾 𝗎𝗌𝖾 /start 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇."
+                "「 🔒 LOGIN REQUIRED 」\n\n"
+                "⚠️ You need to log in first!\n\n"
+                "Please use /start to login."
             )
             return
 
         user = users.find_one({"uid": session["uid"]})
-        # Guard: prevent menu during active game
         if user.get("in_game", False):
-            await event.respond("⚠️ You have an active game session. Please finish or /save it before accessing the menu.")
+            await event.respond(
+                "⚠️ You have an active game session. Please finish or /save it before accessing the menu."
+            )
             return
 
-        current_version = user.get("installed_game")
+        current_version = user.get("installed_game") or "None"
         buttons = [
-            [Button.inline("🎮 𝖫𝖺𝗎𝗇𝖼𝗁 𝖦𝖺𝗆𝖾", b"menu:launch_game")],
-            [Button.inline("⚙️ 𝖠𝖼𝖼𝗈𝗎𝗇𝗍 𝖲𝖾𝗍𝗍𝗂𝗇𝗀𝗌", b"menu:account_settings")]
+            [Button.inline("🎮 Launch Game", b"menu:launch_game")],
+            [Button.inline("⚙️ Account Settings", b"menu:account_settings")]
         ]
         await event.respond(
             f"👋 **Welcome back!**\n\n"
-            f"📦 **Installed Game:** {current_version or 'None'}\n\n"
-            "━━━━━━━━━━━━━━━━━━━━\n",
+            f"📦 **Installed Game:** {current_version}\n\n"
+            "━━━━━━━━━━━━━━━━━━━━",
             buttons=buttons
         )
 
     @bot.on(events.NewMessage(pattern="/installer"))
     async def installer_handler(event):
         user_id = event.sender_id
-        
         if event.is_group:
             return
-        
-        # Check if user is logged in
+
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
             await event.respond(
-                "「 🔒 𝖫𝖮𝖦𝖨𝖭 𝖱𝖤𝖰𝖴𝖨𝖱𝖤𝖣 」\n\n"
-                "⚠️ 𝖸𝗈𝗎 𝗇𝖾𝖾𝖽 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇 𝖿𝗂𝗋𝗌𝗍!\n\n"
-                "𝖯𝗅𝖾𝖺𝗌𝖾 𝗎𝗌𝖾 /start 𝗍𝗈 𝗅𝗈𝗀𝗂𝗇."
+                "「 🔒 LOGIN REQUIRED 」\n\n"
+                "⚠️ You need to log in first!\n\n"
+                "Please use /start to login."
             )
             return
 
         user = users.find_one({"uid": session["uid"]})
-        # Guard: prevent installer during active game
         if user.get("in_game", False):
-            await event.respond("⚠️ You have an active game session. Please finish or /save it before installing a new game.")
+            await event.respond(
+                "⚠️ You have an active game session. Please finish or /save it before installing a new game."
+            )
             return
 
         buttons = [
-            [Button.inline("📦 𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈 𝖯𝗂𝗄𝖺𝖼𝗁𝗎 & 𝖤𝖾𝗏𝖾𝖾", b"installer:lets_go")]
+            [Button.inline("📦 Pokémon: Let's Go Pikachu & Eevee", b"installer:lets_go")]
         ]
         await event.respond(
-            "📦 **Game Installer**\n\n"
-            "Select a game to install:",
+            "📦 **Game Installer**\n\nSelect a game to install:",
             buttons=buttons
         )
 
     @bot.on(events.CallbackQuery(pattern=b"installer:lets_go"))
     async def installer_lets_go_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
-        
+
         await event.edit(
-            "💾 **Install Pokémon: Let's Go**\n\n"
-            "Choose your version:",
+            "💾 **Install Pokémon: Let's Go**\n\nChoose your version:",
             buttons=[
-                [Button.inline("⚡ 𝖯𝗂𝗄𝖺𝖼𝗁𝗎 𝖵𝖾𝗋𝗌𝗂𝗈𝗇", b"installer:pikachu")],
-                [Button.inline("🦊 𝖤𝖾𝗏𝖾𝖾 𝖵𝖾𝗋𝗌𝗂𝗈𝗇", b"installer:eevee")],
-                [Button.inline("🔙 𝖡𝖺𝖼𝗄", b"installer:back")]
+                [Button.inline("⚡ Pikachu Version", b"installer:pikachu")],
+                [Button.inline("🦊 Eevee Version", b"installer:eevee")],
+                [Button.inline("🔙 Back", b"installer:back")]
             ]
         )
 
     @bot.on(events.CallbackQuery(pattern=b"installer:pikachu"))
     async def installer_pikachu_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
-        
+
         user = users.find_one({"uid": session["uid"]})
-        current_version = user.get("game_version")
-        
-        # Guard: prevent changing game mid-session
         if user.get("in_game", False):
             await event.answer("⚠️ Please finish or /save your current game before reinstalling.", alert=True)
             return
 
-        if current_version == "𝖤𝖾𝗏𝖾𝖾":
+        current_version = user.get("game_version")
+        if current_version == "Eevee":
             await event.answer(
-                "❌ 𝖸𝗈𝗎 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽 𝖤𝖾𝗏𝖾𝖾 𝖵𝖾𝗋𝗌𝗂𝗈𝗇.\n"
-                "𝖸𝗈𝗎 𝖼𝖺𝗇'𝗍 𝗂𝗇𝗌𝗍𝖺𝗅𝗅 𝖻𝗈𝗍𝗁 𝗏𝖾𝗋𝗌𝗂𝗈𝗇𝗌.",
+                "❌ You already installed Eevee version. You can’t install both versions.",
                 alert=True
             )
             return
-        if current_version == "𝖯𝗂𝗄𝖺𝖼𝗁𝗎":
-            await event.answer("ℹ️ 𝖯𝗂𝗄𝖺𝖼𝗁𝗎 𝖵𝖾𝗋𝗌𝗂𝗈𝗇 𝗂𝗌 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽.", alert=True)
+        if current_version == "Pikachu":
+            await event.answer("ℹ️ Pikachu version is already installed.", alert=True)
             return
-        
+
         users.update_one(
             {"uid": session["uid"]},
-            {
-                "$set": {
-                    "installed_game": "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈",
-                    "game_version": "𝖯𝗂𝗄𝖺𝖼𝗁𝗎",
-                    "pkmnletsgo": {"pikachu": {}}
-                }
-            }
+            {"$set": {
+                "installed_game": "Pokémon: Let’s Go",
+                "game_version": "Pikachu",
+                "pkmnletsgo": {"pikachu": {}}
+            }}
         )
-        
         await event.edit(
-            "「 ✅ 𝖨𝖭𝖲𝖳𝖠𝖫𝖫𝖠𝖳𝖨𝖮𝖭 𝖢𝖮𝖬𝖯𝖫𝖤𝖳𝖤 」\n\n"
-            "⚡ **𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈 𝖯𝗂𝗄𝖺𝖼𝗁𝗎** has been successfully installed!\n\n"
+            "「 ✅ INSTALLATION COMPLETE 」\n\n"
+            "⚡ **Pokémon: Let’s Go Pikachu** has been successfully installed!\n\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
             "🎮 You can now launch the game from /menu!",
             buttons=[[Button.inline("🎮 Go to Menu", b"menu:account_settings")]]
@@ -146,43 +133,38 @@ def register_game_handlers(bot):
     @bot.on(events.CallbackQuery(pattern=b"installer:eevee"))
     async def installer_eevee_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
-        
+
         user = users.find_one({"uid": session["uid"]})
-        current_version = user.get("game_version")
-        
-        # Guard: prevent changing game mid-session
         if user.get("in_game", False):
             await event.answer("⚠️ Please finish or /save your current game before reinstalling.", alert=True)
             return
 
-        if current_version == "𝖯𝗂𝗄𝖺𝖼𝗁𝗎":
-            await event.answer("❌ 𝖸𝗈𝗎 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽 𝖯𝗂𝗄𝖺𝖼𝗁𝗎 𝖵𝖾𝗋𝗌𝗂𝗈𝗇.\n"
-                               "𝖸𝗈𝗎 𝖼𝖺𝗇'𝗍 𝗂𝗇𝗌𝗍𝖺𝗅𝗅 𝖻𝗈𝗍𝗁 𝗏𝖾𝗋𝗌𝗂𝗈𝗇𝗌.",
-                               alert=True)
+        current_version = user.get("game_version")
+        if current_version == "Pikachu":
+            await event.answer(
+                "❌ You already installed Pikachu version. You can’t install both versions.",
+                alert=True
+            )
             return
-        if current_version == "𝖤𝖾𝗏𝖾𝖾":
-            await event.answer("ℹ️ 𝖤𝖾𝗏𝖾𝖾 𝖵𝖾𝗋𝗌𝗂𝗈𝗇 𝗂𝗌 𝖺𝗅𝗋𝖾𝖺𝖽𝗒 𝗂𝗇𝗌𝗍𝖺𝗅𝗅𝖾𝖽.", alert=True)
+        if current_version == "Eevee":
+            await event.answer("ℹ️ Eevee version is already installed.", alert=True)
             return
-        
+
         users.update_one(
             {"uid": session["uid"]},
-            {
-                "$set": {
-                    "installed_game": "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈",
-                    "game_version": "𝖤𝖾𝗏𝖾𝖾",
-                    "pkmnletsgo": {"eevee": {}}
-                }
-            }
+            {"$set": {
+                "installed_game": "Pokémon: Let’s Go",
+                "game_version": "Eevee",
+                "pkmnletsgo": {"eevee": {}}
+            }}
         )
-        
         await event.edit(
-            "「 ✅ 𝖨𝖭𝖲𝖳𝖠𝖫𝖫𝖠𝖳𝖨𝖮𝖭 𝖢𝖮𝖬𝖯𝖫𝖤𝖳𝖤 」\n\n"
-            "🦊 **𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈 𝖤𝖾𝗏𝖾𝖾** has been successfully installed!\n\n"
+            "「 ✅ INSTALLATION COMPLETE 」\n\n"
+            "🦊 **Pokémon: Let’s Go Eevee** has been successfully installed!\n\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
             "🎮 You can now launch the game from /menu!",
             buttons=[[Button.inline("🎮 Go to Menu", b"menu:account_settings")]]
@@ -193,51 +175,43 @@ def register_game_handlers(bot):
         user_id = event.sender_id
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
-        
-        user = users.find_one({"uid": session["uid"]})
-        installed_game = user.get("installed_game")
-        
+
         buttons = [
-            [Button.inline("📦 𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈 𝖯𝗂𝗄𝖺𝖼𝗁𝗎 & 𝖤𝖾𝗏𝖾𝖾", b"installer:lets_go")]
+            [Button.inline("📦 Pokémon: Let’s Go Pikachu & Eevee", b"installer:lets_go")]
         ]
         await event.edit(
-            "📦 **Game Installer**\n\n"
-            "Select a game to install:",
+            "📦 **Game Installer**\n\nSelect a game to install:",
             buttons=buttons
         )
 
     @bot.on(events.CallbackQuery(pattern=b"menu:account_settings"))
     async def account_settings_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
 
         user = users.find_one({"uid": session["uid"]})
-        # Guard: prevent settings during active game
         if user.get("in_game", False):
             await event.answer("⚠️ Finish or /save your current game before accessing account settings.", alert=True)
             return
 
+        opt = "On" if user.get("optional_data", False) else "Off"
         await event.edit(
-            "⚙️ **Account Settings**\n\n"
-            "Manage your account preferences.",
+            "⚙️ **Account Settings**\n\nManage your account preferences.",
             buttons=[
-                [Button.inline("🚪 𝖫𝗈𝗀 𝖮𝗎𝗍", b"settings:logout")],
-                [Button.inline("🗑️ 𝖣𝖾𝗅𝖾𝗍𝖾 𝖲𝖺𝗏𝖾 𝖣𝖺𝗍𝖺", b"settings:delete_save")],
-                [Button.inline(f"📸 𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗅 𝖣𝖺𝗍𝖺: {'On' if user.get('optional_data', False) else 'Off'}", b"settings:toggle_data")]
+                [Button.inline("🚪 Log Out", b"settings:logout")],
+                [Button.inline("🗑️ Delete Save Data", b"settings:delete_save")],
+                [Button.inline(f"📸 Optional Data: {opt}", b"settings:toggle_data")]
             ]
         )
 
     @bot.on(events.CallbackQuery(pattern=b"settings:logout"))
     async def settings_logout_handler(event):
         user_id = event.sender_id
-        
-        # Guard: prevent logout during active game
         session = sessions.find_one({"telegram_id": user_id})
         if session:
             user = users.find_one({"uid": session["uid"]})
@@ -245,20 +219,17 @@ def register_game_handlers(bot):
                 await event.answer("⚠️ Finish or /save your current game before logging out.", alert=True)
                 return
 
-        # Remove session
         sessions.delete_one({"telegram_id": user_id})
         await event.edit(
-            "「 👋 𝖫𝖮𝖦𝖦𝖤𝖣 𝖮𝗎𝗍 」\n\n"
+            "「 👋 LOGGED OUT 」\n\n"
             "✅ You have been successfully logged out.\n\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
-            "𝖴𝗌𝖾 /start to login again."
+            "Use /start to login again."
         )
 
     @bot.on(events.CallbackQuery(pattern=b"settings:delete_save"))
     async def settings_delete_save_handler(event):
         user_id = event.sender_id
-        
-        # Guard: prevent delete during active game
         session = sessions.find_one({"telegram_id": user_id})
         if session:
             user = users.find_one({"uid": session["uid"]})
@@ -277,32 +248,35 @@ def register_game_handlers(bot):
     @bot.on(events.CallbackQuery(pattern=b"settings:confirm_delete"))
     async def settings_confirm_delete_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
 
         user = users.find_one({"uid": session["uid"]})
-        # Guard: prevent delete during active game
         if user.get("in_game", False):
             await event.answer("⚠️ Finish or /save your current game before deleting save data.", alert=True)
             return
 
-        users.update_one({"uid": session["uid"]}, {"$unset": {"installed_game": "", "game_version": "", "pkmnletsgo": ""}})
+        users.update_one(
+            {"uid": session["uid"]},
+            {"$unset": {
+                "installed_game": "",
+                "game_version": "",
+                "pkmnletsgo": ""
+            }}
+        )
         await event.edit("✅ All save data has been deleted.")
-    
+
     @bot.on(events.CallbackQuery(pattern=b"settings:toggle_data"))
     async def settings_toggle_data_handler(event):
         user_id = event.sender_id
-        
         session = sessions.find_one({"telegram_id": user_id})
         if not session:
-            await event.answer("🔒 𝖲𝖾𝗌𝗌𝗂𝗈𝗇 𝖾𝗑𝗉𝗂𝗋𝖾𝖽.", alert=True)
+            await event.answer("🔒 Session expired.", alert=True)
             return
 
         user = users.find_one({"uid": session["uid"]})
-        # Guard: prevent toggle during active game
         if user.get("in_game", False):
             await event.answer("⚠️ Finish or /save your current game before toggling optional data.", alert=True)
             return
@@ -315,6 +289,34 @@ def register_game_handlers(bot):
             buttons=[
                 [Button.inline("🚪 Log Out", b"settings:logout")],
                 [Button.inline("🗑️ Delete Save Data", b"settings:delete_save")],
-                [Button.inline(f"📸 𝖮𝗉𝗍𝗂𝗈𝗇𝖺𝗑 𝖣𝖺𝗍𝖺: {status}", b"settings:toggle_data")]
+                [Button.inline(f"📸 Optional Data: {status}", b"settings:toggle_data")]
             ]
-    )
+        )
+
+    @bot.on(events.CallbackQuery(pattern=b"menu:launch_game"))
+    async def menu_launch_game_handler(event):
+        user_id = event.sender_id
+        session = sessions.find_one({"telegram_id": user_id})
+        if not session:
+            await event.answer("🔒 Session expired. Please /start to login.", alert=True)
+            return
+
+        user = users.find_one({"uid": session["uid"]})
+        if user.get("in_game", False):
+            await event.answer("⚠️ You already have an active game session. Please finish or /save it.", alert=True)
+            return
+
+        # Here: your logic to launch the game
+        # For example, mark in_game = True, send the first game screen etc.
+        users.update_one({"uid": session["uid"]}, {"$set": {"in_game": True}})
+
+        await event.edit(
+            "🎮 Launching your game now…\n\nGood luck and have fun!",
+            buttons=[[Button.inline("🔙 Back to Menu", b"menu:account_settings")]]
+        )
+
+# Example of how to set up the bot:
+# client = TelegramClient('session_name', api_id, api_hash)
+# register_game_handlers(client)
+# client.start()
+# client.run_until_disconnected()
