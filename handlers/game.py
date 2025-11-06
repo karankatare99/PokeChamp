@@ -29,15 +29,39 @@ def register_gameload_handlers(bot):
             await event.respond("No saved game found.")
             return
 
-        gamestate = user.get("online_gamestate", {}) or {}
-        version = (gamestate.get("Pokemon_lets_go") or "").lower()
-        optional_data = to_bool(user.get("optional_data", False))
+        # Resume from saved progress if available
+        save_data = user.get("pkmnletsgo", {}).get("pikachu", {}).get("save_data")
+        if save_data:
+            char = save_data.get("character", user.get("selected_character", ""))
+            scene = save_data.get("current_scene", "scene_35")
+            await event.respond(f"⏯️ Resuming your adventure as **{char}** from {scene}...")
 
-        # --- Checks ---
+            try:
+                scene_num = int(scene.split("_")[1])
+                scene_id = messageid_gen(f"https://t.me/c/3239018222/{scene_num}")
+                scene_msg = await bot.get_messages(space_id, ids=int(scene_id))
+                sent = await bot.send_file(event.chat_id, scene_msg.media)
+                if scene_num == 46:
+                    btn = Button.inline("Go Downstairs ⬇️", data=f"story_end:{sent.id}")
+                else:
+                    btn = Button.inline("Next ▶️", data=f"scene_{scene_num+1}:{sent.id}")
+                await bot.edit_message(event.chat_id, sent.id, buttons=[[btn]])
+                users.update_one(
+                    {"uid": session["uid"]},
+                    {"$set": {"in_game": True, "online_gamestate.Pokemon_lets_go": "pikachu", "online_gamestate.current_scene": scene_num}}
+                )
+            except Exception:
+                await event.respond("⚠️ Failed to resume saved game.")
+            return
+
+        # --- Checks for new game ---
+        optional_data = bool(user.get("optional_data", False))
+        game_version = user.get("game_version", "")
+
         if optional_data:
             await event.respond("🧪 In development (optional data mode).")
             return
-        if version != "pikachu":
+        if game_version != "𝖯𝗂𝗄𝖺𝖼𝗁𝗎":
             await event.respond("🧩 Eevee version storyline is in development.")
             return
 
@@ -49,7 +73,6 @@ def register_gameload_handlers(bot):
             sent = await bot.send_file(event.chat_id, msg.media)
             await asyncio.sleep(5)
 
-            # --- Character Select ---
             char_url = "https://t.me/c/3239018222/34"
             char_msg_id = messageid_gen(char_url)
             char_msg = await bot.get_messages(space_id, ids=int(char_msg_id))
@@ -59,21 +82,17 @@ def register_gameload_handlers(bot):
                 sent.id,
                 file=char_msg.media,
                 buttons=[
-                    [
-                        Button.inline("Chase 🧢", data=f"char_chase:{sent.id}"),
-                        Button.inline("Elaine 🎀", data=f"char_elaine:{sent.id}"),
-                    ]
+                    [Button.inline("Chase 🧢", data=f"char_chase:{sent.id}"),
+                     Button.inline("Elaine 🎀", data=f"char_elaine:{sent.id}")]
                 ],
                 text="Choose your character:",
             )
-
-        except Exception as e:
-            print(f"[ERROR] Launch scene failed: {e}")
+        except Exception:
             await event.respond("⚠️ Failed to load launch scene.")
 
-    # --- CHARACTER CHOICE ---
     @bot.on(events.CallbackQuery(pattern=b"char_"))
     async def character_selected(event):
+        user_id = event.sender_id
         data = event.data.decode()
         msg_id = int(data.split(":")[1])
         char = "Chase" if "chase" in data else "Elaine"
@@ -89,13 +108,22 @@ def register_gameload_handlers(bot):
                 file=scene51.media,
                 buttons=[[Button.inline("Go Downstairs ⬇️", data=f"scene_35:{msg_id}")]],
             )
-        except Exception as e:
-            print(f"[ERROR] Scene 51 failed: {e}")
+        except Exception:
             await event.answer("Failed to load first scene.", alert=True)
+            return
 
-    # --- STORY PROGRESSION (edits same message) ---
+        # Update user's selected character and session state
+        session = sessions.find_one({"telegram_id": user_id})
+        if session:
+            users.update_one(
+                {"uid": session["uid"]},
+                {"$set": {"selected_character": char, "in_game": True,
+                          "online_gamestate.Pokemon_lets_go": "pikachu", "online_gamestate.current_scene": 35}}
+            )
+
     @bot.on(events.CallbackQuery(pattern=b"scene_"))
     async def story_progress(event):
+        user_id = event.sender_id
         try:
             data = event.data.decode()
             current, msg_id = data.split(":")
@@ -106,13 +134,12 @@ def register_gameload_handlers(bot):
             msg_id = event.message_id
 
         next_scene = current_num + 1
-        is_last = current_num == 46
+        is_last = (current_num == 46)
 
         try:
             scene_id = messageid_gen(f"https://t.me/c/3239018222/{current_num}")
             scene_msg = await bot.get_messages(space_id, ids=int(scene_id))
 
-            # Decide next button
             if is_last:
                 btns = [Button.inline("Go Downstairs ⬇️", data=f"story_end:{msg_id}")]
             else:
@@ -124,13 +151,17 @@ def register_gameload_handlers(bot):
                 file=scene_msg.media,
                 buttons=[btns],
             )
-        except Exception as e:
-            print(f"[ERROR] Scene {current_num} failed: {e}")
+            # Update current scene in user's state
+            session = sessions.find_one({"telegram_id": user_id})
+            if session:
+                users.update_one({"uid": session["uid"]},
+                                 {"$set": {"online_gamestate.current_scene": current_num}})
+        except Exception:
             await event.answer(f"Scene {current_num} load failed.", alert=True)
 
-    # --- STORY END ---
     @bot.on(events.CallbackQuery(pattern=b"story_end"))
     async def story_end(event):
+        user_id = event.sender_id
         try:
             msg_id = int(event.data.decode().split(":")[1])
         except Exception:
@@ -142,3 +173,11 @@ def register_gameload_handlers(bot):
             text="🏠 You go downstairs...\n\n✨ (Storyline continues in next update!)",
             buttons=None,
         )
+        # End game session, clear gamestate and save
+        session = sessions.find_one({"telegram_id": user_id})
+        if session:
+            users.update_one(
+                {"uid": session["uid"]},
+                {"$set": {"in_game": False},
+                 "$unset": {"online_gamestate": "", "pkmnletsgo.pikachu.save_data": ""}}
+            )
