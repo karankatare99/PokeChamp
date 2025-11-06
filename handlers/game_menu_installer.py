@@ -21,7 +21,7 @@ def get_user_from_session(session):
         logger.exception("DB error fetching user for session %s: %s", session, e)
         return None
 
-def register_handlers(bot):
+def register_game_handlers(bot):
     # --- /menu handler ---
     @bot.on(events.NewMessage(pattern="^/menu$"))
     async def menu_handler(event):
