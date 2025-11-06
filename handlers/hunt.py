@@ -117,8 +117,8 @@ def get_pokemon_moves(species, level):
 
 def generate_wild_pokemon(species=None, level=5):
     """Generate a wild Pokémon with random IVs and stats"""
-    if not pokemon_data:
-        return None
+    pokemon_data = None
+    
     if species is None:
         # Random Pokémon from available data (numeric keys supported)
         key = random.choice(list(POKEMON_DATA.keys()))
@@ -126,14 +126,13 @@ def generate_wild_pokemon(species=None, level=5):
         species = pokemon_data["name"]
     else:
         # Find Pokémon data by name (case-insensitive, works with numeric keys)
-        pokemon_data = None
         for _, data in POKEMON_DATA.items():
             if data["name"].lower() == species.lower():
                 pokemon_data = data
                 break
     
     if not pokemon_data:
-        print(f"[ERROR] Pokémon '{species}' not found in base.json.")
+        print(f"[ERROR] 𝖯𝗈𝗄é𝗆𝗈𝗇 '{species}' 𝗇𝗈𝗍 𝖿𝗈𝗎𝗇𝖽 𝗂𝗇 𝖻𝖺𝗌𝖾.𝗃𝗌𝗈𝗇.")
         return None
     
     # Generate random IVs (0-31)
@@ -145,11 +144,45 @@ def generate_wild_pokemon(species=None, level=5):
     # Random nature
     nature = random.choice(list(NATURES.keys()))
     
+    # Map base_stats keys from JSON to code format
+    base_stats_mapped = {
+        "hp": pokemon_data["base_stats"].get("hp", 50),
+        "atk": pokemon_data["base_stats"].get("attack", 50),
+        "def": pokemon_data["base_stats"].get("defense", 50),
+        "spa": pokemon_data["base_stats"].get("sp_atk", 50),
+        "spd": pokemon_data["base_stats"].get("sp_def", 50),
+        "spe": pokemon_data["base_stats"].get("speed", 50)
+    }
+    
     # Calculate stats
-    stats = calculate_all_stats(pokemon_data, ivs, evs, level, nature)
+    stats = calculate_all_stats({"base_stats": base_stats_mapped}, ivs, evs, level, nature)
     
     # Get moves
     moves = get_pokemon_moves(species, level)
+    
+    # Map EV yield from JSON format
+    ev_yield_mapped = {}
+    ev_yield_raw = pokemon_data.get("ev_yield", {})
+    if ev_yield_raw:
+        ev_yield_mapped = {
+            "hp": ev_yield_raw.get("hp", 0),
+            "atk": ev_yield_raw.get("attack", 0),
+            "def": ev_yield_raw.get("defense", 0),
+            "spa": ev_yield_raw.get("sp_atk", 0),
+            "spd": ev_yield_raw.get("sp_def", 0),
+            "spe": ev_yield_raw.get("speed", 0)
+        }
+    else:
+        ev_yield_mapped = {"hp": 1}
+    
+    # Get types
+    types = []
+    if pokemon_data.get("type1"):
+        types.append(pokemon_data["type1"])
+    if pokemon_data.get("type2"):
+        types.append(pokemon_data["type2"])
+    if not types:
+        types = ["Normal"]
     
     wild_pokemon = {
         "species": species.capitalize(),
@@ -162,8 +195,8 @@ def generate_wild_pokemon(species=None, level=5):
         "max_hp": stats["hp"],
         "moves": moves,
         "catch_rate": pokemon_data.get("catch_rate", 45),
-        "ev_yield": pokemon_data.get("ev_yield", {"hp": 1}),
-        "types": pokemon_data.get("types", ["Normal"])
+        "ev_yield": ev_yield_mapped,
+        "types": types
     }
     
     return wild_pokemon
@@ -398,9 +431,28 @@ def register_hunt_handlers(bot):
         
         # Recalculate player Pokémon stats
         species_lower = player_pokemon_data["species"].lower()
-        base_data = POKEMON_DATA.get(species_lower, {})
+        base_data = None
+        for _, data in POKEMON_DATA.items():
+            if data["name"].lower() == species_lower:
+                base_data = data
+                break
+        
+        if not base_data:
+            await event.answer("𝖯𝗈𝗄é𝗆𝗈𝗇 𝖽𝖺𝗍𝖺 𝗇𝗈𝗍 𝖿𝗈𝗎𝗇𝖽!", alert=True)
+            return
+        
+        # Map base_stats keys
+        base_stats_mapped = {
+            "hp": base_data["base_stats"].get("hp", 50),
+            "atk": base_data["base_stats"].get("attack", 50),
+            "def": base_data["base_stats"].get("defense", 50),
+            "spa": base_data["base_stats"].get("sp_atk", 50),
+            "spd": base_data["base_stats"].get("sp_def", 50),
+            "spe": base_data["base_stats"].get("speed", 50)
+        }
+        
         player_stats = calculate_all_stats(
-            {"base_stats": base_data.get("base_stats", {})},
+            {"base_stats": base_stats_mapped},
             player_pokemon_data["ivs"],
             player_pokemon_data["evs"],
             player_pokemon_data["level"],
