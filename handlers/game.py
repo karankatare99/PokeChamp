@@ -1,7 +1,9 @@
 from telethon import events
 from utils.functions import messageid_gen
 from database import users,sessions # your MongoDB users collection
-
+import asyncio
+# Id of the group where media assets are stored
+space_id = -1003239018222 
 
 def register_gameload_handlers(bot):
     @bot.on(events.NewMessage(pattern=r"^/game$"))
@@ -40,8 +42,11 @@ def register_gameload_handlers(bot):
 
         # --- Send launch scene ---
         try:
-            media_ref = messageid_gen(media_url)
-            await bot.send_file(event.chat_id, media_ref)
+            msg_id = messageid_gen(media_url)
+            msg = await bot.get_messages(space_id, ids=msg_id)
+            file_path=await msg.download_media(file="medialaunch.png")
+            await event.respond(file = file_path)
+            
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
             await event.respond("⚠️ Failed to load launch scene. Please try again later.")
