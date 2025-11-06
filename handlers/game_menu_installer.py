@@ -2,18 +2,17 @@ import logging
 from datetime import datetime
 from telethon import events, Button
 from database import users, sessions
-from utils.functions import messageid_gen  # if you use this elsewhere
+from utils.functions import messageid_gen  # keep if you use
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-# User states for conversation flow (kept for future use)
+# User states for conversation flow (if needed later)
 installer_states = {}
 story_state = {}
 # Id of the group where media assets are stored
 space_id = -1003239018222
 
-# Helper: safe DB lookups
 def get_session(user_id):
     try:
         return sessions.find_one({"telegram_id": user_id})
@@ -30,56 +29,10 @@ def get_user_from_session(session):
         logger.exception("DB error fetching user for session %s: %s", session, e)
         return None
 
-def format_installed_game(user):
-    if not user:
-        return "None"
-    return user.get("installed_game", "None")
-
-# Standardized game version values to avoid mismatches:
-PIKACHU = "Pikachu"
-EEVEE = "Eevee"
-
 def register_game_handlers(bot):
-    # ----- /menu -----
+    # --- /menu command ---
     @bot.on(events.NewMessage(pattern="^/menu$"))
     async def menu_handler(event):
-        try:
-            if event.is_group:
-                return
-
-            user_id = event.sender_id
-            session = get_session(user_id)
-            if not session:
-                await event.respond(
-                    "🔒 **LOGIN REQUIRED**\n\nYou must log in first. Use /start to login."
-                )
-                return
-
-            user = get_user_from_session(session)
-            if not user:
-                await event.respond("🔒 Session user not found. Use /start to login.")
-                return
-
-            if user.get("in_game", False):
-                await event.respond("⚠️ You have an active game session. Please finish or /save it before accessing the menu.")
-                return
-
-            current_version = format_installed_game(user)
-            buttons = [
-                [Button.inline("🎮 Launch Game", b"menu:launch_game")],
-                [Button.inline("⚙️ Account Settings", b"menu:account_settings")]
-            ]
-            await event.respond(
-                f"👋 **Welcome back!**\n\n📦 **Installed Game:** {current_version}\n\n━━━━━━━━━━━━━━━━━━━━",
-                buttons=buttons
-            )
-        except Exception as e:
-            logger.exception("Error in /menu handler: %s", e)
-            await event.respond("An unexpected error occurred while opening the menu.")
-
-    # ----- /installer -----
-    @bot.on(events.NewMessage(pattern="^/installer$"))
-    async def installer_handler(event):
         try:
             if event.is_group:
                 return
@@ -92,52 +45,67 @@ def register_game_handlers(bot):
 
             user = get_user_from_session(session)
             if not user:
-                await event.respond("🔒 Session user not found. Use /start to login.")
+                await event.respond("🔒 User not found. Use /start to login.")
                 return
 
             if user.get("in_game", False):
-                await event.respond("⚠️ You have an active game session. Please finish or /save it before installing a new game.")
+                await event.respond("⚠️ You have an active game session. Please finish it before accessing the menu.")
                 return
 
+            current_installed = user.get("installed_game", "None")
+            buttons = [
+                [Button.inline("🎮 Launch Game", b"menu:launch_game")],
+                [Button.inline("⚙️ Account Settings", b"menu:account_settings")]
+            ]
             await event.respond(
-                "📦 **Game Installer**\n\nSelect a game to install:",
-                buttons=[[Button.inline("📦 Pokémon: Let's Go Pikachu & Eevee", b"installer:lets_go")]]
+                f"👋 **Welcome back!**\n\n📦 **Installed Game:** {current_installed}\n\n━━━━━━━━━━━━━━━━━━━━",
+                buttons=buttons
             )
         except Exception as e:
-            logger.exception("Error in /installer handler: %s", e)
-            await event.respond("An unexpected error occurred while opening the installer.")
+            logger.exception("Error in /menu handler: %s", e)
+            await event.respond("An unexpected error occurred while opening the menu.")
 
-    # ----- installer callbacks -----
-    @bot.on(events.CallbackQuery(pattern=b"installer:lets_go"))
-    async def installer_lets_go_handler(event):
+    # --- Callback: Launch Game pressed ---
+    @bot.on(events.CallbackQuery(pattern=b"menu:launch_game"))
+    async def menu_launch_game_handler(event):
         try:
             session = get_session(event.sender_id)
             if not session:
-                await event.answer("🔒 Session expired.", alert=True)
+                await event.answer("🔒 Session expired. Please /start to login.", alert=True)
                 return
 
+            user = get_user_from_session(session)
+            if not user:
+                await event.answer("🔒 User not found.", alert=True)
+                return
+
+            if user.get("in_game", False):
+                await event.answer("⚠️ You already have an active game session.", alert=True)
+                return
+
+            # Provide version selection
             await event.edit(
-                "💾 **Install Pokémon: Let's Go**\n\nChoose your version:",
+                "💾 Select your game version to launch:",
                 buttons=[
-                    [Button.inline("⚡ Pikachu Version", b"installer:pikachu")],
-                    [Button.inline("🦊 Eevee Version", b"installer:eevee")],
-                    [Button.inline("🔙 Back", b"installer:back")]
+                    [Button.inline("⚡ Pokémon: Let’s Go Pikachu", b"launch:pikachu")],
+                    [Button.inline("🦊 Pokémon: Let’s Go Eevee", b"launch:eevee")],
+                    [Button.inline("🔙 Cancel", b"menu:account_settings")]
                 ]
             )
         except Exception as e:
-            logger.exception("installer:lets_go error: %s", e)
-            # If edit fails, try answering to clear spinner
+            logger.exception("menu:launch_game handler error: %s", e)
             try:
                 await event.answer("An error occurred.", alert=True)
             except Exception:
                 pass
 
-    @bot.on(events.CallbackQuery(pattern=b"installer:pikachu"))
-    async def installer_pikachu_handler(event):
+    # --- Callback: version selected (pikachu or eevee) ---
+    @bot.on(events.CallbackQuery(pattern=b"launch:(pikachu|eevee)"))
+    async def launch_version_handler(event):
         try:
             session = get_session(event.sender_id)
             if not session:
-                await event.answer("🔒 Session expired.", alert=True)
+                await event.answer("🔒 Session expired. Please /start to login.", alert=True)
                 return
 
             user = get_user_from_session(session)
@@ -146,100 +114,36 @@ def register_game_handlers(bot):
                 return
 
             if user.get("in_game", False):
-                await event.answer("⚠️ Please finish or /save your current game before reinstalling.", alert=True)
+                await event.answer("⚠️ You already have an active game session.", alert=True)
                 return
 
-            current_version = user.get("game_version")
-            if current_version == EEVEE:
-                await event.answer("❌ You already installed Eevee version. You can't install both versions.", alert=True)
-                return
-            if current_version == PIKACHU:
-                await event.answer("ℹ️ Pikachu version is already installed.", alert=True)
-                return
+            # Determine version
+            data = event.data  # bytes, e.g. b"launch:pikachu"
+            # decode to string
+            version_choice = data.decode().split(":",1)[1]  # "pikachu" or "eevee"
+            version_choice = version_choice.title()  # "Pikachu" or "Eevee"
 
+            # Update user in-game state
             users.update_one(
                 {"uid": session["uid"]},
-                {"$set": {
-                    "installed_game": "Pokémon: Let's Go",
-                    "game_version": PIKACHU,
-                    "pkmnletsgo": {"pikachu": {}}
-                }}
+                {"$set": {"in_game": True,
+                          "game_version": version_choice,
+                          "last_launched": datetime.utcnow()}}
             )
+
             await event.edit(
-                "✅ **INSTALLATION COMPLETE**\n\n⚡ Pokémon: Let's Go — Pikachu has been installed!\n\n🎮 You can now launch the game from /menu!",
-                buttons=[[Button.inline("🎮 Go to Menu", b"menu:account_settings")]]
+                f"🎮 **Game Started: Pokémon: Let’s Go – {version_choice}**\n\n"
+                "‼️ The game is now online and active. Use /game to view status.",
+                buttons=[[Button.inline("🔙 Back to Menu", b"menu:account_settings")]]
             )
         except Exception as e:
-            logger.exception("installer:pikachu error: %s", e)
+            logger.exception("launch_version_handler error: %s", e)
             try:
-                await event.answer("An error occurred while installing.", alert=True)
+                await event.answer("An error occurred while launching your game.", alert=True)
             except Exception:
                 pass
 
-    @bot.on(events.CallbackQuery(pattern=b"installer:eevee"))
-    async def installer_eevee_handler(event):
-        try:
-            session = get_session(event.sender_id)
-            if not session:
-                await event.answer("🔒 Session expired.", alert=True)
-                return
-
-            user = get_user_from_session(session)
-            if not user:
-                await event.answer("🔒 User not found.", alert=True)
-                return
-
-            if user.get("in_game", False):
-                await event.answer("⚠️ Please finish or /save your current game before reinstalling.", alert=True)
-                return
-
-            current_version = user.get("game_version")
-            if current_version == PIKACHU:
-                await event.answer("❌ You already installed Pikachu version. You can't install both versions.", alert=True)
-                return
-            if current_version == EEVEE:
-                await event.answer("ℹ️ Eevee version is already installed.", alert=True)
-                return
-
-            users.update_one(
-                {"uid": session["uid"]},
-                {"$set": {
-                    "installed_game": "Pokémon: Let's Go",
-                    "game_version": EEVEE,
-                    "pkmnletsgo": {"eevee": {}}
-                }}
-            )
-            await event.edit(
-                "✅ **INSTALLATION COMPLETE**\n\n🦊 Pokémon: Let's Go — Eevee has been installed!\n\n🎮 You can now launch the game from /menu!",
-                buttons=[[Button.inline("🎮 Go to Menu", b"menu:account_settings")]]
-            )
-        except Exception as e:
-            logger.exception("installer:eevee error: %s", e)
-            try:
-                await event.answer("An error occurred while installing.", alert=True)
-            except Exception:
-                pass
-
-    @bot.on(events.CallbackQuery(pattern=b"installer:back"))
-    async def installer_back_handler(event):
-        try:
-            session = get_session(event.sender_id)
-            if not session:
-                await event.answer("🔒 Session expired.", alert=True)
-                return
-
-            await event.edit(
-                "📦 **Game Installer**\n\nSelect a game to install:",
-                buttons=[[Button.inline("📦 Pokémon: Let's Go Pikachu & Eevee", b"installer:lets_go")]]
-            )
-        except Exception as e:
-            logger.exception("installer:back error: %s", e)
-            try:
-                await event.answer("An error occurred.", alert=True)
-            except Exception:
-                pass
-
-    # ----- account settings -----
+    # --- Account Settings callback ---
     @bot.on(events.CallbackQuery(pattern=b"menu:account_settings"))
     async def account_settings_handler(event):
         try:
@@ -254,7 +158,7 @@ def register_game_handlers(bot):
                 return
 
             if user.get("in_game", False):
-                await event.answer("⚠️ Finish or /save your current game before accessing account settings.", alert=True)
+                await event.answer("⚠️ Finish your current game session before accessing account settings.", alert=True)
                 return
 
             opt = "On" if user.get("optional_data", False) else "Off"
@@ -276,17 +180,16 @@ def register_game_handlers(bot):
     @bot.on(events.CallbackQuery(pattern=b"settings:logout"))
     async def settings_logout_handler(event):
         try:
-            # guard against logout during in-game
             session = get_session(event.sender_id)
             if session:
                 user = get_user_from_session(session)
                 if user and user.get("in_game", False):
-                    await event.answer("⚠️ Finish or /save your current game before logging out.", alert=True)
+                    await event.answer("⚠️ Finish your current game session before logging out.", alert=True)
                     return
 
             sessions.delete_one({"telegram_id": event.sender_id})
             await event.edit(
-                "👋 **LOGGED OUT**\n\n✅ You have been successfully logged out.\n\nUse /start to login again."
+                "👋 **Logged Out**\n\n✅ You have been successfully logged out.\n\nUse /start to login again."
             )
         except Exception as e:
             logger.exception("settings:logout error: %s", e)
@@ -302,7 +205,7 @@ def register_game_handlers(bot):
             if session:
                 user = get_user_from_session(session)
                 if user and user.get("in_game", False):
-                    await event.answer("⚠️ Finish or /save your current game before deleting save data.", alert=True)
+                    await event.answer("⚠️ Finish your current game session before deleting save data.", alert=True)
                     return
 
             await event.edit(
@@ -333,13 +236,13 @@ def register_game_handlers(bot):
                 return
 
             if user.get("in_game", False):
-                await event.answer("⚠️ Finish or /save your current game before deleting save data.", alert=True)
+                await event.answer("⚠️ Finish your current game session before deleting save data.", alert=True)
                 return
 
-            # Unset saved game fields
             users.update_one(
                 {"uid": session["uid"]},
-                {"$unset": {"installed_game": 1, "game_version": 1, "pkmnletsgo": 1, "last_save": 1, "save_data": 1}}
+                {"$unset": {"installed_game": 1, "game_version": 1, "pkmnletsgo": 1,
+                            "last_launched": 1}}
             )
             await event.edit("✅ All save data has been deleted.")
         except Exception as e:
@@ -363,12 +266,12 @@ def register_game_handlers(bot):
                 return
 
             if user.get("in_game", False):
-                await event.answer("⚠️ Finish or /save your current game before toggling optional data.", alert=True)
+                await event.answer("⚠️ Finish your current game session before toggling optional data.", alert=True)
                 return
 
-            optional_data = not user.get("optional_data", False)
-            users.update_one({"uid": session["uid"]}, {"$set": {"optional_data": optional_data}})
-            status = "On" if optional_data else "Off"
+            new_opt = not user.get("optional_data", False)
+            users.update_one({"uid": session["uid"]}, {"$set": {"optional_data": new_opt}})
+            status = "On" if new_opt else "Off"
             await event.edit(
                 f"📸 **Optional Data**: {status}",
                 buttons=[
@@ -384,79 +287,7 @@ def register_game_handlers(bot):
             except Exception:
                 pass
 
-    # ----- menu:launch_game (was missing) -----
-    @bot.on(events.CallbackQuery(pattern=b"menu:launch_game"))
-    async def menu_launch_game_handler(event):
-        try:
-            session = get_session(event.sender_id)
-            if not session:
-                await event.answer("🔒 Session expired. Please /start to login.", alert=True)
-                return
-
-            user = get_user_from_session(session)
-            if not user:
-                await event.answer("🔒 User not found.", alert=True)
-                return
-
-            if user.get("in_game", False):
-                await event.answer("⚠️ You already have an active game session. Please finish or /save it.", alert=True)
-                return
-
-            # Start / launch the game — minimal example toggles in_game = True and sends first screen
-            users.update_one({"uid": session["uid"]}, {"$set": {"in_game": True, "last_launched": datetime.utcnow()}})
-
-            # Example first screen: customize with your actual game-start flow
-            await event.edit(
-                "🎮 **Game Started**\n\nWelcome to your game! Use /game to view status or /save to save and exit.",
-                buttons=[[Button.inline("🔙 Back to Menu", b"menu:account_settings")]]
-            )
-        except Exception as e:
-            logger.exception("menu:launch_game error: %s", e)
-            try:
-                await event.answer("An error occurred while launching the game.", alert=True)
-            except Exception:
-                pass
-
-    # ----- /save command: save current game and exit -----
-    @bot.on(events.NewMessage(pattern="^/save$"))
-    async def save_handler(event):
-        try:
-            if event.is_group:
-                return
-
-            user_id = event.sender_id
-            session = get_session(user_id)
-            if not session:
-                await event.respond("🔒 Session expired. Please /start to login.")
-                return
-
-            user = get_user_from_session(session)
-            if not user:
-                await event.respond("🔒 User not found.")
-                return
-
-            if not user.get("in_game", False):
-                await event.respond("ℹ️ You do not have an active game session to save.")
-                return
-
-            # Example: create a save snapshot. Extend as needed with real game state.
-            save_data = {
-                "saved_at": datetime.utcnow(),
-                "game_version": user.get("game_version"),
-                "pkmnletsgo": user.get("pkmnletsgo", {}),
-                # add more fields you want to persist as part of the save
-            }
-            users.update_one(
-                {"uid": session["uid"]},
-                {"$set": {"in_game": False, "last_save": datetime.utcnow(), "save_data": save_data}}
-            )
-
-            await event.respond("✅ Game saved successfully. You have exited the active session. Use /menu to continue.")
-        except Exception as e:
-            logger.exception("/save handler error: %s", e)
-            await event.respond("An error occurred while saving your game.")
-
-    # ----- /game command: resume or show status -----
+    # --- /game command: shows status of online game or no session ---
     @bot.on(events.NewMessage(pattern="^/game$"))
     async def game_handler(event):
         try:
@@ -475,29 +306,23 @@ def register_game_handlers(bot):
                 return
 
             if user.get("in_game", False):
-                # Show in-game summary (or resume UI)
-                await event.respond("🎮 You currently have an active game session. Use /save to save & exit, or continue playing.")
-                return
-
-            # If not in_game, but a save exists, show save summary and offer to resume / launch
-            save_data = user.get("save_data")
-            if save_data:
-                saved_at = user.get("last_save")
-                saved_str = saved_at.strftime("%Y-%m-%d %H:%M UTC") if saved_at else "Unknown"
+                version = user.get("game_version", "Unknown")
                 await event.respond(
-                    f"💾 Last save: {saved_str}\n"
-                    f"Version: {save_data.get('game_version', 'Unknown')}\n"
-                    "Use /menu to launch the game again."
+                    f"🎮 You currently have an active game session: Version {version}.\n"
+                    "✅ The game is online and active. Use /menu to go back to menu."
                 )
                 return
 
-            # Nothing installed/saved
+            # If not in_game
             installed = user.get("installed_game")
             if not installed:
                 await event.respond("ℹ️ You don't have a game installed. Use /installer to install a game.")
                 return
 
-            await event.respond("ℹ️ No active session found. Use /menu to launch your installed game.")
+            await event.respond(
+                f"ℹ️ You have **{installed}** installed, but no active session.\n"
+                "Use /menu to launch your game."
+            )
         except Exception as e:
             logger.exception("/game handler error: %s", e)
             await event.respond("An error occurred while checking your game status.")
