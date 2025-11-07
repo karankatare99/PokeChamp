@@ -53,7 +53,8 @@ def register_gameload_handlers(bot):
             return file
         # --- Send launch scene ---
         try:
-                       
+            file = await mediafn(884547634142993499,1971633763720278700,"0500000000c10f7eee00000042690dc9a637948ce69c4f74cf880509c00fca9c81")    
+            await event.respond(file=file)
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
             await event.respond("⚠️ Failed to load launch scene. Please try again later.")
