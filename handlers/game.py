@@ -85,10 +85,11 @@ def register_gameload_handlers(bot):
                         fetch_inlines.append(inline)
                         fetch_msgs.append(msg)
                     await event.edit(file = fetch_msgs[index],buttons=[Button.inline(fetch_inlines[index],data=f"gameload:pikachu:ch1:{index}")])
-                    
-        except Exception as e:
+        finally:
+            pass
+        '''except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
-            await event.respond("⚠️ Failed to load launch scene. Please try again later.")
+            await event.respond("⚠️ Failed to load launch scene. Please try again later.")'''
     @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:ch1:(\d+)$"))
     async def gameload_handler(event):
         index = int(event.pattern_match.group(1))
