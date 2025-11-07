@@ -136,7 +136,7 @@ def register_game_handlers(bot):
                 "$set": {
                     "installed_game": "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈",
                     "game_version": "𝖯𝗂𝗄𝖺𝖼𝗁𝗎",
-                    "pkmnletsgo":{"pikachu":{}}
+                    "pkmnletsgo:pikachu":{}
                 }
             }
         )
@@ -186,7 +186,7 @@ def register_game_handlers(bot):
                 "$set": {
                     "installed_game": "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈",
                     "game_version": "𝖤𝖾𝗏𝖾𝖾",
-                    "pkmnletsgo":{"eevee":{}}
+                    "pkmnletsgo:eevee":{}
                 }
             }
         )
@@ -266,7 +266,16 @@ def register_game_handlers(bot):
             return
         
         user = users.find_one({"uid": session["uid"]})
-        users.update_one({"uid": session["uid"]},{"$set":{"online_gamestate":{"Pokemon_lets_go":"Pikachu"}}})
+        title = user.get("installed_game","")
+        version = user.get("game_version","")
+        if title == "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈" and version == "𝖯𝗂𝗄𝖺𝖼𝗁𝗎":
+            game = "pkmnletsgo:pikachu"
+        elif title == "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈" and version == "𝖤𝖾𝗏𝖾𝖾":
+            game = "pkmnletsgo:eevee"
+        else:
+            await event.answer("❌ 𝖦𝖺𝗆𝖾 𝗇𝗈𝗍 𝗌𝗎𝗉𝗉𝗈𝗋𝗍𝖾𝖽.", alert=True)
+            return
+        users.update_one({"uid": session["uid"]},{"$set":{"online_gamestate":f"{game}"}})
         game_version = user.get("game_version", "𝖴𝗇𝗄𝗇𝗈𝗐𝗇")
         
         await event.edit(
