@@ -5,36 +5,41 @@ def register_fileid_handler(bot):
     async def fileid_handler(event):
         # Only process if the command is a reply to a media message
         if not event.is_reply:
-            await event.reply("❌ Please reply to a media message (photo, video, document, audio, etc) with /fileid.")
+            await event.reply("❌ Please reply to a media message (photo, video, document, audio, etc.) with /fileid.")
             return
 
-        reply_msg = await event.get_reply_message()
-        m = reply_msg
+        # Get the replied message
+        m = await event.get_reply_message()
 
-        # Supported media
+        # Detect media type and get file object
         if m.photo:
-            file_id = m.photo
-            t = "Photo"
-        elif m.document:
-            file_id = m.document
-            t = "Document/Video/GIF/Audio"
-        elif m.sticker:
-            file_id = m.sticker
-            t = "Sticker"
-        elif m.voice:
-            file_id = m.voice
-            t = "Voice"
-        elif m.audio:
-            file_id = m.audio
-            t = "Audio"
+            file = m.photo
+            media_type = "📷 Photo"
         elif m.video:
-            file_id = m.video
-            t = "Video"
+            file = m.video
+            media_type = "🎥 Video"
+        elif m.document:
+            file = m.document
+            media_type = "📄 Document / GIF / File"
+        elif m.sticker:
+            file = m.sticker
+            media_type = "🌟 Sticker"
+        elif m.voice:
+            file = m.voice
+            media_type = "🎙 Voice"
+        elif m.audio:
+            file = m.audio
+            media_type = "🎵 Audio"
         else:
-            await event.reply("❌ Unsupported or no media found in replied message.")
+            await event.reply("❌ Unsupported or no media found in the replied message.")
             return
 
-        # Show object information (Access Hash, ID) for developers
-        await event.reply(f"「 ℹ️ {t} file info 」\n - ID: <code>{file_id.id}</code>
-- Access Hash: <code>{file_id.access_hash}</code>
-- File Reference: <code>{file_id.file_reference.hex()}</code>", parse_mode="html")
+        # Send formatted file info
+        msg = (
+            f"<b>{media_type} File Info</b>\n"
+            f"• <b>ID:</b> <code>{file.id}</code>\n"
+            f"• <b>Access Hash:</b> <code>{file.access_hash}</code>\n"
+            f"• <b>File Reference:</b> <code>{file.file_reference.hex()}</code>"
+        )
+
+        await event.reply(msg, parse_mode="html")
