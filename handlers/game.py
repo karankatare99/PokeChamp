@@ -3,7 +3,6 @@ from database import users, sessions
 import asyncio
 
 space_id = -1003239018222  # ID of the group/channel where media assets are stored
-
 def register_gameload_handlers(bot):
     @bot.on(events.NewMessage(pattern=r"^/game$"))
     async def game_handler(event):
