@@ -33,20 +33,18 @@ def register_gameload_handlers(bot):
 
         # --- Select correct launch scene URL ---
         if version.lower() == "pikachu":
-            media_url = "https://t.me/c/3239018222/28" if optional_data else "https://t.me/c/3239018222/48"
+            media_url = 28
         elif version.lower() == "eevee":
-            media_url = "https://t.me/c/3239018222/27" if optional_data else "https://t.me/c/3239018222/49"
+            media_url = 27
         else:
             await event.respond("Unknown game version detected.")
             return
 
         # --- Send launch scene ---
         try:
-            await event.respond(66,space_id)
-            msg_id = messageid_gen(media_url)
-            msg = await bot.get_messages(space_id, ids=msg_id)
-            file_path=await msg.download_media(file="medialaunch.png")
-            await event.edit(file = file_path)
+            await bot.forward_messages(event chat.id,66,space_id)
+            await asyncio.sleep(3)
+            await bot.forward_messages(event chat.id,media_url,space_id)
             
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
