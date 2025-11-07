@@ -24,7 +24,7 @@ def register_gameload_handlers(bot):
             return
 
         gamestate = user["online_gamestate"]
-        version = gamestate.split(:)[1]
+        version = gamestate.split(":")[1]
 
         if not version:
             await event.respond("Couldn’t determine your saved game version (Pikachu/Eevee).")
