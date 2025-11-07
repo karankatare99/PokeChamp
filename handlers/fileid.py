@@ -35,8 +35,6 @@ def register_fileid_handler(bot):
             return
 
         # Show object information (Access Hash, ID) for developers
-        await event.reply(f"「 ℹ️ {t} file info 」
-
-- ID: <code>{file_id.id}</code>
+        await event.reply(f"「 ℹ️ {t} file info 」\n - ID: <code>{file_id.id}</code>
 - Access Hash: <code>{file_id.access_hash}</code>
 - File Reference: <code>{file_id.file_reference.hex()}</code>", parse_mode="html")
