@@ -68,9 +68,9 @@ def register_gameload_handlers(bot):
             with open(json_path, "r") as f:
                 gamedata = json.load(f)
                 orint
-            print(user_game)
+            print(user[game])
             if user[game] is not None:
-                pass
+                passu 
             if user[game] is None:
                 if not gamedata[game]:
                     await event.respond("⚠️ This game version is currently under development. Please check back later.")
