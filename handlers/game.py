@@ -67,6 +67,8 @@ def register_gameload_handlers(bot):
             json_path = os.path.join(current_dir,"gamedata.json")
             with open(json_path, "r") as f:
                 gamedata = json.load(f)
+                orint
+            print(user_game)
             if user[game] is not None:
                 pass
             if user[game] is None:
