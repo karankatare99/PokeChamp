@@ -39,16 +39,21 @@ def register_gameload_handlers(bot):
         else:
             await event.respond("Unknown game version detected.")
             return
+        def mediafn(id,hash,ref):
+            file_id = id
+            access_hash = hash
+            file_reference = bytes.fromhex(ref)
 
+            # Create an InputDocument (stickers are documents)
+            file = types.InputDocument(
+                id=file_id,
+                access_hash=access_hash,
+                file_reference=file_reference
+            )
+            return file
         # --- Send launch scene ---
         try:
-            loadmsg= await bot.get_messages(space_id,66)
-            launchmsg= await bot.get_messages(space_id,media_url)
-            load_st=await bot.send_file(event.chat.id,loadmsg.media)
-            await asyncio.sleep(3)
-            await load_st.delete()
-            await bot.send_file(event.chat.id,launchmsg.media)
-            
+                       
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
             await event.respond("⚠️ Failed to load launch scene. Please try again later.")
