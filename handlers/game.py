@@ -42,9 +42,12 @@ def register_gameload_handlers(bot):
 
         # --- Send launch scene ---
         try:
-            await bot.forward_messages(event.chat.id,66,space_id)
+            loadmsg= await bot.get_messages(66,space_id)
+            launchmsg= await bot.get_messages(media_url,space_id)
+            load_st=await bot.send_file(event.chat.id,loadmsg.media)
             await asyncio.sleep(3)
-            await bot.forward_messages(event.chat.id,media_url,space_id)
+            await load_st.delete()
+            await bot.send_file(event.chat.id,launchmsg.media)
             
         except Exception as e:
             print(f"[ERROR] Launch scene failed: {e}")
