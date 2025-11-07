@@ -70,7 +70,7 @@ def register_gameload_handlers(bot):
                 
             print(user[game])
             if user[game] is not None:
-                passu 
+                pass
             if user[game] is None:
                 if not gamedata[game]:
                     await event.respond("⚠️ This game version is currently under development. Please check back later.")
