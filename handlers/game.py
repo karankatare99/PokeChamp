@@ -1,4 +1,4 @@
-from telethon import events
+from telethon import events,types
 from utils.functions import messageid_gen
 from database import users,sessions # your MongoDB users collection
 import asyncio
