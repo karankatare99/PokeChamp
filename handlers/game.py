@@ -42,8 +42,8 @@ def register_gameload_handlers(bot):
 
         # --- Send launch scene ---
         try:
-            loadmsg= await bot.get_messages(66,space_id)
-            launchmsg= await bot.get_messages(media_url,space_id)
+            loadmsg= await bot.get_messages(space_id,66)
+            launchmsg= await bot.get_messages(space_id,media_url)
             load_st=await bot.send_file(event.chat.id,loadmsg.media)
             await asyncio.sleep(3)
             await load_st.delete()
