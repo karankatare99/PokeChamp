@@ -67,10 +67,10 @@ def register_gameload_handlers(bot):
             json_path = os.path.join(current_dir,"gamedata.json")
             with open(json_path, "r") as f:
                 gamedata = json.load(f)
-            if user.get(game):
+            if user[game]:
                 pass
-            if not user.get(game):
-                if not gamedata.get(game):
+            if not user[game]:
+                if not gamedata[game]:
                     await event.respond("⚠️ This game version is currently under development. Please check back later.")
                     return
                 #load all required messages
