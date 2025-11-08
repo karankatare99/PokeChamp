@@ -1,7 +1,7 @@
 {
     "pkmnletsgo:pikachu": {
         "ch1": [
-            {"id": 57, "inline": "Next", "time":10,"readme": "this is asset for logging in cut scene"},
+            {"id": 57, "inline": "Next", "time":60,"readme": "this is asset for logging in cut scene"},
             {"id": 58, "inline": "Next", "readme": "continue"},
             {"id": 59, "inline": "Next", "readme": "continue"},
             {"id": 63, "inline": "Next", "readme": "continue"},
