@@ -23,13 +23,13 @@ def register_gameload_handlers(bot):
             )
             return
 
-        # Fetch the save-state index (integer) from nested user field
-        index = user.get("pkmnletsgo:pikachu", {}).get("save_state")
-        if index is None or not isinstance(index, int):
+        # User’s save_state is message-id
+        saved_id = user.get("pkmnletsgo:pikachu", {}).get("save_state")
+        if saved_id is None or not isinstance(saved_id, int):
             await event.respond("⚠️ Couldn’t determine your saved game state.")
             return
 
-        # Load JSON game data
+        # Load JSON
         current_dir = os.path.dirname(os.path.abspath(__file__))
         json_path = os.path.join(current_dir, "gamedata.json")
         with open(json_path, "r") as f:
@@ -42,24 +42,31 @@ def register_gameload_handlers(bot):
             await event.respond("⚠️ Chapter data not found – contact admin.")
             return
 
-        if index >= len(chapter_list):
-            await event.respond("✅ You’ve completed this chapter!")
+        # Search for the item where id == saved_id
+        found_item = None
+        found_index = None
+        for idx, item in enumerate(chapter_list):
+            if item.get("id") == saved_id:
+                found_item = item
+                found_index = idx
+                break
+
+        if not found_item:
+            await event.respond("⚠️ Your saved game ID not found in chapter data.")
             return
 
-        # --- Fetch message by ID & send it ---
-        item = chapter_list[index]
-        msg_id = item["id"]
-        inline_label = item["inline"]
+        msg_id = found_item["id"]
+        inline_label = found_item["inline"]
 
+        # Fetch message from storage
         msg = await bot.get_messages(space_id, ids=msg_id)
         if not msg:
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
 
+        # Send it with inline button
         await bot.send_file(
             event.chat_id,
             msg.media,
-            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
+            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
         )
-
-    # You may add callback handler and update logic here later
