@@ -369,7 +369,11 @@ def register_game_handlers(bot):
             {
                 "$unset": {
                     "installed_game": "",
-                    "game_version": ""
+                    "game_version": "",
+                    "online_gamestate": "",
+                    "pkmnletsgo:pikachu": {},
+                    "pkmnletsgo:eevee": {},
+                    "pkmnletsgo": {}
                 },
                 "$set": {
                     "pokemon": [],
