@@ -123,4 +123,4 @@ def register_gameload_handlers(bot):
         data = event.data.decode("utf-8")  # get callback data as string
         if data == "gameload:pikachu:34:Chase-Elaine:false:nil:nil":
             msg = await bot.get_messages(space_id, ids=msgid)
-            await event.edit(media=msg.media)
+            await event.edit(media=msg.message)
