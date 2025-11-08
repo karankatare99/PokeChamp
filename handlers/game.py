@@ -23,50 +23,40 @@ def register_gameload_handlers(bot):
             )
             return
 
-        # User’s save_state is message-id
-        saved_id = user.get("pkmnletsgo:pikachu", {}).get("save_state")
-        if saved_id is None or not isinstance(saved_id, int):
-            await event.respond("⚠️ Couldn’t determine your saved game state.")
+        # --- 1. Send loading sticker/message ---
+        try:
+            loading_msg = await bot.get_messages(space_id, ids=66)
+            if loading_msg:
+                sent = await bot.send_file(event.chat_id, loading_msg.media)
+                # Optional: wait some seconds
+                await asyncio.sleep(3)
+                await sent.delete()
+        except Exception as e:
+            print("Could not send loading message:", e)
+            # continue anyway
+
+        # --- 2. Check version ---
+        online_state = user.get("online_gamestate")
+        if not online_state:
+            await event.respond("⚠️ Couldn’t determine your saved game version.")
             return
 
-        # Load JSON
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        json_path = os.path.join(current_dir, "gamedata.json")
-        with open(json_path, "r") as f:
-            gamedata = json.load(f)
-
-        version_key = "pkmnletsgo:pikachu"
-        chapter_key = "ch1"
-        chapter_list = gamedata.get(version_key, {}).get(chapter_key)
-        if not chapter_list:
-            await event.respond("⚠️ Chapter data not found – contact admin.")
+        # Expect something like "pkmnletsgo:pikachu"
+        if "pikachu" in online_state.lower():
+            # Version is Pikachu → send message ID 28
+            try:
+                launch_msg = await bot.get_messages(space_id, ids=28)
+                if not launch_msg:
+                    await event.respond("⚠️ Failed to retrieve launch scene.")
+                    return
+                await bot.send_file(event.chat_id, launch_msg.media)
+            except Exception as e:
+                print("Error sending launch scene:", e)
+                await event.respond("⚠️ Failed to load launch scene. Please try again later.")
+                return
+        else:
+            # Not Pikachu version yet
+            await event.respond("⚠️ This version is currently in progress. Please check back later.")
             return
 
-        # Search for the item where id == saved_id
-        found_item = None
-        found_index = None
-        for idx, item in enumerate(chapter_list):
-            if item.get("id") == saved_id:
-                found_item = item
-                found_index = idx
-                break
-
-        if not found_item:
-            await event.respond("⚠️ Your saved game ID not found in chapter data.")
-            return
-
-        msg_id = found_item["id"]
-        inline_label = found_item["inline"]
-
-        # Fetch message from storage
-        msg = await bot.get_messages(space_id, ids=msg_id)
-        if not msg:
-            await event.respond("⚠️ Could not fetch the media for your game scene.")
-            return
-
-        # Send it with inline button
-        await bot.send_file(
-            event.chat_id,
-            msg.media,
-            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
-        )
+        # After this you can proceed with retrieving the rest of the game scenes etc
