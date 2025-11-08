@@ -110,14 +110,15 @@ def register_gameload_handlers(bot):
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:34:Chase-Elaine:false:nil:nil")]
         )
 
-    @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:(\d+):([A-Za-z\-]+):(true|false)$"))
+    @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:(\d+):([A-Za-z\-]+):(true|false):([A-Za-z0-9\-]+):([A-Za-z0-9\-]+)$"))
     async def gameload_handler(event):
-        msgid= int(event.pattern_match.group(1))
-        inlinetxt= event.pattern_match.group(2)
-        savesticker= event.pattern_match.group(3)
+        msgid = int(event.pattern_match.group(1))
+        inlinetxt = event.pattern_match.group(2)
+        savesticker = event.pattern_match.group(3)
         timereq = event.pattern_match.group(4)
         misc = event.pattern_match.group(5)
         inlinelist = inlinetxt.split("-")
-        if timereq == "nil":
-            msg = await bot.get_messages(space_id, ids=msg_id)
-            await event.edit(msg.media)
+        data = event.data.decode("utf-8")  # get callback data as string
+        if data == "gameload:pikachu:34:Chase-Elaine:false:nil:nil":
+            msg = await bot.get_messages(space_id, ids=msgid)
+            await event.edit(media=msg.media)
