@@ -136,7 +136,7 @@ def register_game_handlers(bot):
                 "$set": {
                     "installed_game": "𝖯𝗈𝗄é𝗆𝗈𝗇: 𝖫𝖾𝗍'𝗌 𝖦𝗈",
                     "game_version": "𝖯𝗂𝗄𝖺𝖼𝗁𝗎",
-                    "pkmnletsgo:pikachu":{}
+                    "pkmnletsgo:pikachu":{"save_state":57,"team":[]}
                 }
             }
         )
