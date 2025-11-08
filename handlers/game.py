@@ -117,6 +117,8 @@ def register_gameload_handlers(bot):
         savesticker = event.pattern_match.group(3)
         timereq = event.pattern_match.group(4)
         misc = event.pattern_match.group(5)
+        if isinstance(inlinetxt, bytes):
+            inlinetxt = inlinetxt.decode("utf-8")
         inlinelist = inlinetxt.split("-")
         data = event.data.decode("utf-8")  # get callback data as string
         if data == "gameload:pikachu:34:Chase-Elaine:false:nil:nil":
