@@ -95,6 +95,7 @@ def register_gameload_handlers(bot):
         item = chapter_list[found_index]
         msg_id = item["id"]
         inline_label = item["inline"]
+        time_req = item["time"]
 
         msg = await bot.get_messages(space_id, ids=msg_id)
         if not msg:
@@ -104,9 +105,8 @@ def register_gameload_handlers(bot):
             event.chat_id,
             msg.media
         )
-        await asyncio.sleep(58)
-        await bot.send_file(
-            event.chat_id,
+        await asyncio.sleep(time_req)
+        await event.edit(
             msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
         )
