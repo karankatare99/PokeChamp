@@ -12,6 +12,7 @@ from handlers.game import register_gameload_handlers
 from handlers.save import register_save_handlers
 from handlers.hunt import register_hunt_handlers
 from handlers.fileid import register_fileid_handler
+from handlers.mydb import register_mydb_handler
 # Initialize bot
 bot = TelegramClient("bot", API_ID, API_HASH).start(bot_token=BOT_TOKEN)
 
@@ -106,6 +107,7 @@ def main():
     register_save_handlers(bot)
     register_fileid_handler(bot)
     register_hunt_handlers(bot)
+    register_mydb_handler(bot)
     print("✅ All handlers registered successfully!")
     print("🤖 Bot is running...")
 
