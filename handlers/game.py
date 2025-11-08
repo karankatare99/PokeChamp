@@ -137,7 +137,6 @@ def register_gameload_handlers(bot):
             return
 
         await event.edit(
-            file=msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
         )
 
