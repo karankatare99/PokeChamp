@@ -101,12 +101,12 @@ def register_gameload_handlers(bot):
         if not msg:
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
-        await bot.send_file(
+        sent_data = await bot.send_file(
             event.chat_id,
             msg.media
         )
         await asyncio.sleep(time_req)
-        await event.edit(
+        await sent_data.edit(
             msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
         )
