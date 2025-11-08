@@ -107,38 +107,17 @@ def register_gameload_handlers(bot):
         )
         await asyncio.sleep(time_req)
         await sent_data.edit(
-            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
+            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:34:Chase-Elaine:false:nil:nil")]
         )
 
-    @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:(ch\d+):(\d+)$"))
+    @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:(\d+):([A-Za-z\-]+):(true|false)$"))
     async def gameload_handler(event):
-        chapter_key = event.pattern_match.group(1)
-        index = int(event.pattern_match.group(2)) + 1
-
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        json_path = os.path.join(current_dir, "gamedata.json")
-        with open(json_path, "r") as f:
-            gamedata = json.load(f)
-
-        version_key = "pkmnletsgo:pikachu"
-        chapter_list = gamedata.get(version_key, {}).get(chapter_key)
-        if not chapter_list or index >= len(chapter_list):
-            await event.edit("✅ Chapter completed successfully!")
-            return
-
-        item = chapter_list[index]
-        msg_id = item["id"]
-        inline_label = item["inline"]
-
-        msg = await event.client.get_messages(space_id, ids=msg_id)
-        if not msg:
-            await event.edit("⚠️ Could not load next scene.")
-            return
-
-        await event.edit(
-            buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
-        )
-
-        # Optionally update user's save_state in DB here:
-        sessions = sessions  # make sure you're using correct collection
-        users.update_one({"uid": session["uid"]}, {"$set": {f"{version_key}.save_state": msg_id}})
+        msgid= int(event.pattern_match.group(1))
+        inlinetxt= event.pattern_match.group(2)
+        savesticker= event.pattern_match.group(3)
+        timereq = event.pattern_match.group(4)
+        misc = event.pattern_match.group(5)
+        inlinelist = inlinetxt.split("-")
+        if timereq == "nil":
+            msg = await bot.get_messages(space_id, ids=msg_id)
+            await event.edit(msg.media)
