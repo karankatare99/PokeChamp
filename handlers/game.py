@@ -100,7 +100,11 @@ def register_gameload_handlers(bot):
         if not msg:
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
-
+        await bot.send_file(
+            event.chat_id,
+            msg.media
+        )
+        await asyncio.sleep(58)
         await bot.send_file(
             event.chat_id,
             msg.media,
