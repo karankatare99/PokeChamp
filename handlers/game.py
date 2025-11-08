@@ -46,7 +46,7 @@ def register_gameload_handlers(bot):
             await event.respond("✅ You’ve completed this chapter!")
             return
 
-        # --- INSERT START: Fetch message by ID & send it ---
+        # --- Fetch message by ID & send it ---
         item = chapter_list[index]
         msg_id = item["id"]
         inline_label = item["inline"]
@@ -61,6 +61,5 @@ def register_gameload_handlers(bot):
             msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
         )
-        # --- INSERT END ---
 
-    # (You may later add your callback handler and state-update logic here)
+    # You may add callback handler and update logic here later
