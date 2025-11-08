@@ -47,7 +47,7 @@ def register_gameload_handlers(bot):
                 if not launch_msg:
                     await event.respond("⚠️ Failed to retrieve launch scene.")
                     return
-                await event.edit(
+                await event.respond(
                     file=launch_msg.media
                 )
             except Exception as e:
@@ -99,9 +99,8 @@ def register_gameload_handlers(bot):
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
 
-        await bot.send_file(
-            event.chat_id,
-            msg.media,
+        await event.edit(
+            file=msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
         )
 
