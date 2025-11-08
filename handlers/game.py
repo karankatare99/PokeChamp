@@ -47,11 +47,11 @@ def register_gameload_handlers(bot):
                 if not launch_msg:
                     await event.respond("⚠️ Failed to retrieve launch scene.")
                     return
-                await event.respond(
+                launch=await event.respond(
                     file=launch_msg.media
                 )
                 await asyncio.sleep(5)
-                await event.delete()
+                await launch.delete()
             except Exception as e:
                 print("Error sending launch scene:", e)
                 await event.respond("⚠️ Failed to load launch scene. Please try again later.")
