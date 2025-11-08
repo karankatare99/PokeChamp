@@ -23,26 +23,21 @@ def register_gameload_handlers(bot):
             )
             return
 
-        # Assume save_state stored as integer
-        index = user.get("save_state")
+        # Fetch the save-state index (integer) from nested user field
+        index = user.get("pkmnletsgo:pikachu", {}).get("save_state")
         if index is None or not isinstance(index, int):
             await event.respond("⚠️ Couldn’t determine your saved game state.")
             return
 
-        # Load game data from JSON
+        # Load JSON game data
         current_dir = os.path.dirname(os.path.abspath(__file__))
         json_path = os.path.join(current_dir, "gamedata.json")
         with open(json_path, "r") as f:
             gamedata = json.load(f)
 
-        # Example: fixed version “pikachu”
         version_key = "pkmnletsgo:pikachu"
-        if version_key not in gamedata:
-            await event.respond("⚠️ This game version is currently under development. Please check back later.")
-            return
-
         chapter_key = "ch1"
-        chapter_list = gamedata[version_key].get(chapter_key)
+        chapter_list = gamedata.get(version_key, {}).get(chapter_key)
         if not chapter_list:
             await event.respond("⚠️ Chapter data not found – contact admin.")
             return
@@ -51,54 +46,21 @@ def register_gameload_handlers(bot):
             await event.respond("✅ You’ve completed this chapter!")
             return
 
+        # --- INSERT START: Fetch message by ID & send it ---
         item = chapter_list[index]
         msg_id = item["id"]
         inline_label = item["inline"]
 
-        # Fetch the media message from space
         msg = await bot.get_messages(space_id, ids=msg_id)
         if not msg:
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
 
-        # Send the scene with inline button
         await bot.send_file(
             event.chat_id,
             msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
         )
+        # --- INSERT END ---
 
-    @bot.on(events.CallbackQuery(pattern=r"^gameload:pikachu:(ch\d+):(\d+)$"))
-    async def gameload_handler(event):
-        chapter_key = event.pattern_match.group(1)
-        index = int(event.pattern_match.group(2)) + 1
-
-        # Load game data from JSON
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        json_path = os.path.join(current_dir, "gamedata.json")
-        with open(json_path, "r") as f:
-            gamedata = json.load(f)
-
-        version_key = "pkmnletsgo:pikachu"
-        chapter_list = gamedata.get(version_key, {}).get(chapter_key)
-        if not chapter_list or index >= len(chapter_list):
-            await event.edit("✅ Chapter completed successfully!")
-            return
-
-        item = chapter_list[index]
-        msg_id = item["id"]
-        inline_label = item["inline"]
-
-        msg = await event.client.get_messages(space_id, ids=msg_id)
-        if not msg:
-            await event.edit("⚠️ Could not load next scene.")
-            return
-
-        # Edit the existing message with next scene
-        await event.edit(
-            file = msg.media,
-            buttons = [Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{index}")]
-        )
-
-        # Optionally, update the user’s save_state in DB here
-        users.update_one({"uid": session["uid"]}, {"$set": {"save_state": index}})
+    # (You may later add your callback handler and state-update logic here)
