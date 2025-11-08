@@ -50,6 +50,8 @@ def register_gameload_handlers(bot):
                 await event.respond(
                     file=launch_msg.media
                 )
+                await asyncio.sleep(5)
+                await event.delete()
             except Exception as e:
                 print("Error sending launch scene:", e)
                 await event.respond("⚠️ Failed to load launch scene. Please try again later.")
@@ -99,8 +101,9 @@ def register_gameload_handlers(bot):
             await event.respond("⚠️ Could not fetch the media for your game scene.")
             return
 
-        await event.edit(
-            file=msg.media,
+        await bot.send_file(
+            event.chat.id
+            msg.media,
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:{chapter_key}:{found_index}")]
         )
 
