@@ -1,1 +1,12 @@
+from telethon import events, Button
+from database import users, sessions
+import asyncio,json,os
 
+async def inline_editor(msgid, inlinetext):
+  if inlinetext == "Chase-Elaine" and msgid == 57:
+    msg = await bot.get_messages(space_id, ids=msg_id)
+    if not msg:
+      await event.respond("⚠️ Could not fetch the media for your game scene.")
+      return
+    inline_msg = await event.edit(msg.media,buttons = [Button.inline("Chase",data=b"gameload:pikachu:58:Let's Go"),Button.inline("Elaine",data=b"gameload:pikachu:58:Let's Go")])
+    return
