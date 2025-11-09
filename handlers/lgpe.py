@@ -3,6 +3,7 @@ from database import users, sessions
 import asyncio,json,os
 
 async def inline_editor(msgid, inlinetext, event):
+  data = event.data.decode("utf-8")
   if data == f"gameload:pikachu:34:Chase-Elaine":
     msg = await bot.get_messages(space_id, ids=msg_id)
     if not msg:
