@@ -3,7 +3,7 @@ from database import users, sessions
 import asyncio,json,os
 
 async def inline_editor(msgid, inlinetext):
-  if inlinetext == "Chase-Elaine" and msgid == 57:
+  if data == f"gameload:pikachu:34:Chase-Elaine":
     msg = await bot.get_messages(space_id, ids=msg_id)
     if not msg:
       await event.respond("⚠️ Could not fetch the media for your game scene.")
