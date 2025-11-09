@@ -1,7 +1,7 @@
 from telethon import events, Button
 from database import users, sessions
 import asyncio,json,os
-
+space_id = -1003239018222
 async def inline_editor(msgid, inlinetext, event,bot):
   data = event.data.decode("utf-8")
   if data == f"gameload:pikachu:34:Chase-Elaine":
