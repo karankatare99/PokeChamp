@@ -1,5 +1,6 @@
 from telethon import events, Button
 from database import users, sessions
+from handlers.lpge import inline_editor
 import asyncio, os, json
 
 space_id = -1003239018222  # ID of the group/channel where media assets are stored
@@ -121,6 +122,4 @@ def register_gameload_handlers(bot):
             inlinetxt = inlinetxt.decode("utf-8")
         inlinelist = inlinetxt.split("-")
         data = event.data.decode("utf-8")  # get callback data as string
-        if data == "gameload:pikachu:34:Chase-Elaine:false:nil:nil":
-            msg = await bot.get_messages(space_id, ids=msgid)
-            await event.edit(file=msg.media)
+        await inline_editor(msgid,inlinetext)
