@@ -1,6 +1,6 @@
 from telethon import events, Button
 from database import users, sessions
-from handlers.lpge import inline_editor
+from handlers.lgpe import inline_editor
 import asyncio, os, json
 
 space_id = -1003239018222  # ID of the group/channel where media assets are stored
