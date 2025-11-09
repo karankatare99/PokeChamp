@@ -2,7 +2,7 @@ from telethon import events, Button
 from database import users, sessions
 import asyncio,json,os
 
-async def inline_editor(msgid, inlinetext):
+async def inline_editor(msgid, inlinetext, event):
   if data == f"gameload:pikachu:34:Chase-Elaine":
     msg = await bot.get_messages(space_id, ids=msg_id)
     if not msg:
