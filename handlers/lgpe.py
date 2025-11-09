@@ -5,6 +5,8 @@ import asyncio,json,os
 async def inline_editor(msgid, inlinetext, event):
   data = event.data.decode("utf-8")
   if data == f"gameload:pikachu:34:Chase-Elaine":
+    parts = data.split(":")
+    msg_id = parts[2]
     msg = await bot.get_messages(space_id, ids=msg_id)
     if not msg:
       await event.respond("⚠️ Could not fetch the media for your game scene.")
