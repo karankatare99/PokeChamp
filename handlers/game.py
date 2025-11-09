@@ -106,7 +106,7 @@ def register_gameload_handlers(bot):
             event.chat_id,
             msg.media,
         )
-        await asyncio.sleep(time_req)
+        await asyncio.sleep(10)
         await sent_data.edit(
             buttons=[Button.inline(inline_label, data=f"gameload:pikachu:34:Chase-Elaine")]
         )
@@ -120,4 +120,4 @@ def register_gameload_handlers(bot):
             inlinetxt = inlinetxt.decode("utf-8")
         inlinelist = inlinetxt.split("-")
         data = event.data.decode("utf-8")  # get callback data as string
-        await inline_editor(msgid,inlinetext)
+        await inline_editor(msgid,inlinetxt)
