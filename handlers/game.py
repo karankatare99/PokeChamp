@@ -120,4 +120,4 @@ def register_gameload_handlers(bot):
             inlinetxt = inlinetxt.decode("utf-8")
         inlinelist = inlinetxt.split("-")
         data = event.data.decode("utf-8")  # get callback data as string
-        await inline_editor(msgid,inlinetxt)
+        await inline_editor(msgid,inlinetxt,event)
