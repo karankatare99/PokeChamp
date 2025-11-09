@@ -2,7 +2,7 @@ from telethon import events, Button
 from database import users, sessions
 import asyncio,json,os
 
-async def inline_editor(msgid, inlinetext, event):
+async def inline_editor(msgid, inlinetext, event,bot):
   data = event.data.decode("utf-8")
   if data == f"gameload:pikachu:34:Chase-Elaine":
     parts = data.split(":")
